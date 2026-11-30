@@ -301,6 +301,8 @@ function startRace() {
 }
 
 
+const OPERATION_ORDER = ['addition', 'subtraction', 'multiplication', 'division'];
+
 async function saveRaceResults(results) {
     console.count('saveRaceResults called');
     // Guests do not have an account to save results to.
@@ -317,19 +319,28 @@ async function saveRaceResults(results) {
             throw new Error('No active login session.');
         }
 
-        // Get the operations selected by the player.
-        const operations = JSON.parse(
+        // Get the level the player raced on. Single-operation races count
+        // toward that operation's leaderboard; mixed races (e.g.
+        // "addition, division") are saved but skipped by the leaderboard.
+        const selected = JSON.parse(
             localStorage.getItem('operation') || '["addition"]'
         );
+        // Always save in the same order so a combo is spelled one way.
+        const operation = OPERATION_ORDER
+            .filter(op => selected.includes(op))
+            .join(', ') || 'addition';
+        const difficulty = localStorage.getItem('difficulty') || 'easy';
 
-        // Save the completed race to Supabase.
+        // Save the completed race to Supabase. A database trigger copies it
+        // into personal_bests if it beats the player's best time.
         const { error } = await db.from('race_results').insert({
             user_id: session.user.id,
             finish_time: results.finishTime,
             correct: results.correct,
             wrong: results.wrong,
             timeouts: results.timeouts,
-            operation: operations.join(', ')
+            operation,
+            difficulty
         });
 
         if (error) throw error;

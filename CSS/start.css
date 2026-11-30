@@ -199,6 +199,21 @@ h1 {
     font-size: 1.3rem;
     margin-bottom: 12px;
 }
-#progress-btn {
+/* Progress + Leaderboard sit side by side under Start Race */
+.secondary-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
     margin-top: 12px;
+}
+
+.small-btn {
+    padding: 10px;
+    font-size: 1.1rem;
+}
+
+@media (max-width: 420px) {
+    .secondary-btns {
+        grid-template-columns: 1fr;
+    }
 }
