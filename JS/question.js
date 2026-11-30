@@ -114,7 +114,7 @@ export function generateQuestion() {
 
 
     // Finally, pick a random operation to use from the list of selected ones, and make a question with it.
-    chosenOperand = operation[Math.floor(Math.random() * operation.length)];
+    chosenOperand = operation[Math.floor(Math.random() * operation.length)] || 'addition';
 
     console.log(chosenOperand);
 

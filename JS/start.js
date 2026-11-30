@@ -12,6 +12,7 @@ const ui = {
     coinCount: document.getElementById('coin-count'),
     startButton: document.getElementById('start-btn'),
     progressButton: document.getElementById('progress-btn'),
+    leaderboardButton: document.getElementById('leaderboard-btn'),
     logoutButton: document.getElementById('logout-btn'),
 
     settingsButton: document.getElementById('settings-btn'),
@@ -88,6 +89,10 @@ ui.startButton.addEventListener('click', () => {
 
 ui.progressButton.addEventListener('click', () => {
     window.location.href = 'progress-screen.html';
+});
+
+ui.leaderboardButton.addEventListener('click', () => {
+    window.location.href = 'leaderboard-screen.html';
 });
 
 // Guests see "Log In" instead of "Log Out". The same logout() handles both:
