@@ -86,10 +86,15 @@ function makePreview(item) {
     } else if (item.category === 'skill') {
         const icon = document.createElement('span');
         icon.textContent = '🔥';
-    if (item.id === 'slowdown') {
-        icon.textContent = '❄️';
-        preview.classList.add('slowdown');
-    }
+
+        if (item.id === 'slowdown') {
+            icon.textContent = '❄️';
+            preview.classList.add('slowdown');
+        } else if (item.id === 'amulet') {
+            icon.textContent = '🛡️';
+            preview.classList.add('amulet');
+        }
+
         icon.style.fontSize = '4rem';
         preview.append(icon);
     }
@@ -99,11 +104,12 @@ function makePreview(item) {
 function makeCard(item) {
     const owned = ownsItem(item);
     const equipped = isEquipped(item);
+    const hasAmulet = item.id === 'amulet' && (state.profile.amulets ?? 0) >= 1;
 
     const card = document.createElement('article');
     card.className = 'card' + (equipped ? ' equipped' : '');
 
-    if (owned) {
+    if (owned || hasAmulet) {
         const badge = document.createElement('span');
         badge.className = 'badge' + (equipped ? ' equipped' : '');
         badge.textContent = equipped ? 'Equipped' : 'Owned';
@@ -121,7 +127,11 @@ function makeCard(item) {
     button.type = 'button';
     button.className = 'btn';
 
-    if (owned) {
+    if (item.id === 'amulet' && hasAmulet) {
+        button.classList.add('equip');
+        button.textContent = 'Owned';
+        button.disabled = true;
+    } else if (owned) {
         button.classList.add('equip');
         button.textContent = equipped ? 'Equipped' : 'Equip';
         button.disabled = equipped || state.busy || isGuest();
@@ -153,6 +163,11 @@ function makeCard(item) {
         quantity.textContent = `Owned: ${state.profile.slowdowns ?? 0}`;
         card.append(quantity);
     }
+    if (item.id === 'amulet') {
+    const quantity = document.createElement('p');
+    quantity.textContent = `Owned: ${state.profile.amulets ?? 0}`;
+    card.append(quantity);
+}
 
 card.append(button);
     return card;
@@ -203,7 +218,13 @@ async function buy(item) {
     } else if (item.id === 'slowdown') {
         // Slowdown skill purchase
         ({ data, error } = await db.rpc('purchase_slowdown'));
-    } else {
+    } 
+    else if (item.id === 'amulet') {
+        // Amulet purchase
+        ({data, error} = await db.rpc('purchase_amulet'));
+    }
+    
+    else {
         // Regular shop item purchase
         ({ data, error } = await db.rpc('purchase_item', {
             p_item_id: item.id
@@ -227,6 +248,10 @@ async function buy(item) {
     } else if (item.id === 'slowdown') {
         // Increase the number of slowdowns owned
         state.profile.slowdowns = data.slowdowns;
+    
+    } else if (item.id === 'amulet') {
+        // Increase the number of amulets owned
+        state.profile.amulets = data.amulets;
     } else {
         // Permanently unlock regular items
         state.profile.unlocked_items = data.unlocked_items;

@@ -87,6 +87,11 @@ let slowdownsOwned = 0;
 let slowdownCooldownEndsAt = 0;
 let slowdownBusy = false;
 
+// Amulet protection
+let amuletsOwned = 0;
+let amuletArmed = false;
+let amuletBusy = false;
+
 let totalTime = 0;
 let endingPlace = 1;
 
@@ -127,6 +132,44 @@ function currentSpeed(now) {
 
 function applyEffect(speed) {
     effect = { speed, endsAt: performance.now() + EFFECT_MS };
+}
+
+async function applySlowdownOrUseAmulet() {
+    if (!amuletArmed) {
+        applyEffect(SLOW_SPEED);
+        return;
+    }
+
+    if (amuletBusy) return;
+
+    amuletBusy = true;
+    amuletArmed = false;
+
+    const amuletButton = searchID('amulet');
+    amuletButton.disabled = true;
+    amuletButton.classList.remove('ready');
+
+    if (TEST_MODE) {
+        amuletsOwned = 0;
+    } else {
+        const { data, error } = await db.rpc('use_amulet');
+
+        if (error) {
+            console.error('Could not use Amulet:', error.message);
+            amuletBusy = false;
+            amuletArmed = false;
+            applyEffect(SLOW_SPEED);
+            return;
+        }
+
+        amuletsOwned = data.amulets;
+    }
+
+    amuletBusy = false;
+    amuletButton.textContent = '🛡️';
+    amuletButton.disabled = true;
+
+    say('Amulet protected you from slowing down!', 'ok');
 }
 
 function render(speed) {
@@ -288,6 +331,15 @@ function startRace() {
     slowdownButton.classList.toggle('ready', !slowdownButton.disabled);
     slowdownButton.textContent = '❄️';
 
+    // Reset Amulet activation for the new race
+    amuletArmed = false;
+    amuletBusy = false;
+
+    const amuletButton = searchID('amulet');
+
+    amuletButton.disabled = amuletsOwned <= 0;
+    amuletButton.classList.toggle('ready', !amuletButton.disabled);
+    amuletButton.textContent = '🛡️';
     resetRace3D();
 
     searchID('answer').disabled = false;
@@ -359,6 +411,14 @@ function finishRace() {
     racing = false;
     deactivateFlame();
     searchID('slowdown').disabled = true;
+    // Reset Amulet button when the race ends
+    const amuletButton = searchID('amulet');
+
+    amuletArmed = false;
+    amuletBusy = false;
+    amuletButton.disabled = true;
+    amuletButton.classList.remove('ready');
+    amuletButton.textContent = '🛡️';
     searchID('slowdown').classList.remove('ready');
     stopMusic();
     timer.stop();
@@ -462,6 +522,20 @@ searchID('fire-boost').addEventListener('click', async () => {
     activateFlame();
 
     // Keep the answer box focused
+    searchID('answer').focus();
+});
+
+// Amulet protection ability
+searchID('amulet').addEventListener('click', () => {
+    if (!racing || amuletsOwned <= 0 || amuletArmed || amuletBusy) return;
+
+    amuletArmed = true;
+
+    const amuletButton = searchID('amulet');
+    amuletButton.textContent = '🛡️';
+    amuletButton.classList.add('ready');
+
+    say('Amulet protection activated!', 'ok');
     searchID('answer').focus();
 });
 
@@ -599,8 +673,7 @@ function newQuestion() {
 function onTimeUp() {
     if (!racing) return;
     unansweredQuestions++;
-    applyEffect(SLOW_SPEED);
-    say('', 'error');
+    applySlowdownOrUseAmulet();    say('', 'error');
     searchID('answer').value = '';
     searchID('answer').focus();
     announce('timer:expired');
@@ -666,7 +739,7 @@ searchID('answer-form').addEventListener('submit', (e) => {
     }
 
     else {
-        applyEffect(SLOW_SPEED);
+        applySlowdownOrUseAmulet();
         say('', 'error');
         wrongAnswers++;
         announce('question:answered', { correct: false });
@@ -685,6 +758,7 @@ if (REQUIRE_LOGIN) {//start if logged in
     // In TEST_MODE, fake owning 1 of each so both buttons are ready
     speedBoostsOwned = TEST_MODE ? 1 : (profile.speed_boosts ?? 0);
     slowdownsOwned   = TEST_MODE ? 1 : (profile.slowdowns ?? 0);
+    amuletsOwned     = TEST_MODE ? 1 : (profile.amulets ?? 0);
     equippedImages = await getEquippedImages(profile);
 }
 
