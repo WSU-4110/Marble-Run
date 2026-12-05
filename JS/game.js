@@ -18,6 +18,7 @@ import {
     setFreezeStrategy,
     IceCrystalFreezeStrategy,
     FrostParticleFreezeStrategy,
+    activateAmulet,
 } from './race3d.js';
 import { QuestionTimer } from './questionTimer.js';
 import { BotFactory } from './bot.js';
@@ -164,6 +165,8 @@ async function applySlowdownOrUseAmulet() {
 
         amuletsOwned = data.amulets;
     }
+
+    activateAmulet();
 
     amuletBusy = false;
     amuletButton.textContent = '🛡️';
