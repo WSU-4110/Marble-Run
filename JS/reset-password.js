@@ -1,4 +1,5 @@
 import { db } from './supabase.js';
+import { checkPassword } from './validation.js';
 
 const LOGIN_PAGE = 'index.html';
 if (!window.location.hash.includes('type=recovery')) {
@@ -12,8 +13,13 @@ document.getElementById('reset-form').addEventListener('submit', async (e) => {
     const password = document.getElementById('new-password').value;
     const confirm = document.getElementById('confirm-password').value;
 
-    if (password.length < 6) {
-        msg.textContent = 'Password must be at least 6 characters.';
+    const { data: { user } } = await db.auth.getUser();
+    const problem = checkPassword(password, {
+        email: user?.email ?? '',
+        name: user?.user_metadata?.display_name ?? '',
+    });
+    if (problem) {
+        msg.textContent = problem;
         return;
     }
     if (password !== confirm) {

@@ -668,7 +668,7 @@ searchID('slowdown').addEventListener('click', async () => {
     searchID('answer').focus();
 });
 
-// Keyboard shortcuts: W = Fire Boost, S = Slow Down
+// Keyboard shortcuts: W = Fire Boost, S = Slow Down, Q = Amulet
 document.addEventListener('keydown', (e) => {
     if (!racing || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
 
@@ -679,6 +679,9 @@ document.addEventListener('keydown', (e) => {
     } else if (key === 's') {
         e.preventDefault();
         searchID('slowdown').click();
+    } else if (key === 'q') {
+        e.preventDefault();
+        searchID('amulet').click();
     }
 });
 
@@ -723,7 +726,8 @@ function newQuestion() {
 function onTimeUp() {
     if (!racing) return;
     unansweredQuestions++;
-    applySlowdownOrUseAmulet();    say('', 'error');
+    say('', 'error'); // clear first so the amulet message isn't wiped
+    applySlowdownOrUseAmulet();
     searchID('answer').value = '';
     searchID('answer').focus();
     announce('timer:expired');
@@ -789,8 +793,8 @@ searchID('answer-form').addEventListener('submit', (e) => {
     }
 
     else {
+        say('', 'error'); // clear first so the amulet message isn't wiped
         applySlowdownOrUseAmulet();
-        say('', 'error');
         wrongAnswers++;
         announce('question:answered', { correct: false });
         searchID('answer').value = '';
