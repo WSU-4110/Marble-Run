@@ -712,6 +712,23 @@ searchID('results').addEventListener('click', async () => {
     window.location.href = 'performance-screen.HTML';
 });
 
+// Record failed questions in Supabase
+async function recordQuestionFailure(question) {
+    if (TEST_MODE || isGuest() || !question) return;
+
+    try {
+        const { error } = await db.rpc('record_question_failure', {
+            p_num1: question.num1,
+            p_symbol: question.symbol,
+            p_num2: question.num2
+        });
+
+        if (error) throw error;
+
+    } catch (error) {
+        console.error('Could not record question failure:', error);
+    }
+}
 
 function newQuestion() {
     current = generateQuestion();
@@ -726,6 +743,7 @@ function newQuestion() {
 function onTimeUp() {
     if (!racing) return;
     unansweredQuestions++;
+    recordQuestionFailure(current);
     say('', 'error'); // clear first so the amulet message isn't wiped
     applySlowdownOrUseAmulet();
     searchID('answer').value = '';
@@ -796,6 +814,7 @@ searchID('answer-form').addEventListener('submit', (e) => {
         say('', 'error'); // clear first so the amulet message isn't wiped
         applySlowdownOrUseAmulet();
         wrongAnswers++;
+        recordQuestionFailure(current);
         announce('question:answered', { correct: false });
         searchID('answer').value = '';
         searchID('answer').focus();
