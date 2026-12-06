@@ -1,6 +1,7 @@
 import { db, isConfigured } from './supabase.js';
 import { getProfile, START_PAGE } from './auth.js';
 import { startGuestSession } from './auth.js';
+import { checkPassword, checkPlayerName, cleanPlayerName } from './validation.js';
 
 //healper function to get an element by id
 const searchId = (id) => document.getElementById(id);
@@ -16,6 +17,8 @@ function setMode(next) {
     searchId('tab-in').setAttribute('aria-selected', next === 'SI');
     searchId('tab-up').setAttribute('aria-selected', next === 'SU');
     searchId('signup-fields').classList.toggle('hidden', next === 'SI');
+    searchId('password-hint').classList.toggle('hidden', next === 'SI');
+    searchId('password').autocomplete = next === 'SI' ? 'current-password' : 'new-password';
     searchId('submit').textContent = next === 'SI' ? 'Log in' : 'Create account';
     //chnages the text of the submit button based on the mode
     say('');
@@ -37,8 +40,18 @@ searchId('auth-form').addEventListener('submit', async (e) => {
 
     const email = searchId('email').value.trim();
     const password = searchId('password').value;
-    if (!email || password.length < 6) {
-        return say('Enter an email and a password of at least 6 characters.', 'error');
+    if (!email || !password) {
+        return say('Enter your email and password.', 'error');
+    }
+
+    // New accounts must meet the name and password rules. Logging in skips
+    // them so older accounts with shorter passwords can still sign in.
+    let display_name = '';
+    if (mode === 'SU') {
+        display_name = cleanPlayerName(searchId('name').value);
+        const problem = checkPlayerName(display_name)
+            || checkPassword(password, { email, name: display_name });
+        if (problem) return say(problem, 'error');
     }
 
     searchId('submit').disabled = true;
@@ -50,8 +63,6 @@ searchId('auth-form').addEventListener('submit', async (e) => {
             await goHome();
         } else {
 
-            const display_name = searchId('name').value.trim();
-            if (!display_name) throw new Error('Pick a player name.');
             // Create a new user and store the display name in the user metadata
             const { data, error } = await db.auth.signUp({
                 email,
