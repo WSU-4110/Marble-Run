@@ -283,17 +283,44 @@ function coastAfterFinish(startSpeed) {
     requestAnimationFrame(step);
 }
 
-function startRace() {
+async function showCountdown() {
+    const overlay = searchID('countdown-overlay');
+    const text = searchID('countdown-text');
+
+    overlay.hidden = false;
+
+    const steps = ['GET READY!', '3', '2', '1', 'GO!'];
+
+    for (const step of steps) {
+        text.textContent = step;
+        text.classList.toggle('go', step === 'GO!');
+
+        announce('race:countdown', { step });
+
+        // Restart the animation for each countdown step
+        text.classList.remove('pop');
+        void text.offsetWidth;
+        text.classList.add('pop');
+
+        await new Promise(resolve =>
+            setTimeout(resolve, step === 'GO!' ? 500 : 1000)
+        );
+    }
+
+    overlay.hidden = true;
+}
+
+async function startRace() {
 
     raceVersion++;
 
     distance = 0;
     effect = null;
     lastTime = null;
-    racing = true;
+    racing = false;
 
     totalTime = 0;
-    raceStartTime = performance.now();
+    // raceStartTime = performance.now();
     endingPlace = 1;
     correctAnswers = 0;
     wrongAnswers = 0;
@@ -345,9 +372,29 @@ function startRace() {
     amuletButton.textContent = '🛡️';
     resetRace3D();
 
-    searchID('answer').disabled = false;
+    // Prepare the race without starting gameplay
+    timer.stop();
+    searchID('answer').disabled = true;
     searchID('popup').hidden = true;
+    fireButton.disabled = true;
+    slowdownButton.disabled = true;
+    amuletButton.disabled = true;
+    
     say('');
+    render(0);
+    
+    // Wait for the countdown to finish
+    await showCountdown();
+    
+    // Start the race
+    racing = true;
+    raceStartTime = performance.now();
+    
+    searchID('answer').disabled = false;
+    fireButton.disabled = !fireBoostUnlocked;
+    slowdownButton.disabled = slowdownsOwned <= 0 || slowdownBusy;
+    amuletButton.disabled = amuletsOwned <= 0;
+    
     render(BASE_SPEED);
     newQuestion();
     timer.start();
