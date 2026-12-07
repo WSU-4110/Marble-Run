@@ -1,0 +1,24 @@
+name: CI
+
+# CSC 4110 Lab Assignment 6. Builds the project and runs every unit test on each
+# push to main and on each pull request. Change the one line marked CHANGE.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .    # CHANGE: the folder that holds your package.json ('.' for the top)
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - name: Install
+        run: npm ci                # needs package-lock.json; use 'npm install' if you have none
+      - name: Unit tests
+        run: npm test
