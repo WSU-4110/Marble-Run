@@ -54,6 +54,10 @@ h1 {
     cursor: pointer;
 }
 
+.start-btn:hover {
+    background: #e5940f;
+}
+
 .top-bar {
     position: fixed;
     top: 20px;
@@ -179,11 +183,11 @@ h1 {
     width: 100%;
     box-sizing: border-box;
     padding: 14px;
+    margin-top: 12px;
     margin-bottom: 12px;
-    border: 2px solid #14213d;
     border-radius: 14px;
-    background: #ffffff;
-    color: #14213d;
+    background: #fca311;
+    color: #000000;
     font-family: 'Fredoka', sans-serif;
     font-size: 1.2rem;
     text-align: center;
@@ -192,8 +196,9 @@ h1 {
 }
 
 .level-btn:hover {
-    background: #fca311;
+    background: #e5940f;
 }
+
 .level-section h2 {
     font-family: 'Fredoka', sans-serif;
     font-size: 1.3rem;
@@ -216,4 +221,24 @@ h1 {
     .secondary-btns {
         grid-template-columns: 1fr;
     }
+}
+
+.instruction-btn {
+    display: block;
+    margin-top: 12px;
+    padding: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 14px;
+    background: #fca311;
+    color: #000000;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.1rem;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.instruction-btn:hover {
+    background: #e5940f;
 }
