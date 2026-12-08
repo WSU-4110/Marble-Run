@@ -242,3 +242,34 @@ h1 {
 .instruction-btn:hover {
     background: #e5940f;
 }
+
+/* Results page: compact button group */
+.button-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.button-row .level-btn,
+.button-row .start-btn {
+    margin: 0;
+    padding: 8px 10px;
+    font-size: 1rem;
+    line-height: 1.2;
+    border-radius: 12px;
+}
+
+.button-row .start-btn {
+    width: 100%;
+}
+
+.button-row .wide {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 420px) {
+    .button-row {
+        grid-template-columns: 1fr;
+    }
+}

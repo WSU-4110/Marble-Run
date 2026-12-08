@@ -1,5 +1,47 @@
-export function generateQuestion() {
+
+import { db } from './supabase.js';
+import { requireLogin, isGuest } from './auth.js';
+
+const TEMPLATE_QUESTION = { num1: 1, symbol: '+', num2: 2, failure_count: 1 };
+
+// Cached list; call loadRecommendedQuestions() once before the race starts.
+let difficultQuestions = [TEMPLATE_QUESTION];
+
+export async function loadRecommendedQuestions(userId) {
+    try {
+        const { data, error } = await db
+            .from('question_history')
+            .select('num1, symbol, num2, failure_count')
+            .eq('user_id', userId)
+            .eq('is_difficult', true)
+            .order('failure_count', { ascending: false });
+
+        if (error) throw error;
+
+        difficultQuestions = (data && data.length > 0) ? data : [];
+        return difficultQuestions;
+    } catch (error) {
+        console.error('Could not load difficult questions:', error);
+        difficultQuestions = [];
+    }
+}
+
+function calculateAnswer({ num1, symbol, num2 }) {
+    switch (symbol) {
+        case '+': return num1 + num2;
+        case '-': return num1 - num2;
+        case '*': return num1 * num2;
+        case '/': return num1 / num2;
+        default: return 0;
+    }
+}
+
+
+export function generateQuestion(hardQuestions = [TEMPLATE_QUESTION]) {
   
+
+  let difficulty = localStorage.getItem('difficulty') || 'easy';
+  if (!(difficulty === 'recommended' && !isGuest())) {
 
   //currently only addition, subtraction, and multiplication 
   //will be imporved for difficulty levels and more oeprations
@@ -7,7 +49,6 @@ export function generateQuestion() {
   let answer = 0;
   let symbol = 'x';
   let operation = JSON.parse(localStorage.getItem('operation')) || Array('addition');
-  let difficulty = localStorage.getItem('difficulty') || 'easy';
 
   let num1 = 0;
   let num2 = 0;
@@ -136,5 +177,18 @@ export function generateQuestion() {
     symbol: symbol,
     num2: num2,
     answer: answer,
-  };
+  }
+} else {
+
+    const chosen = hardQuestions[
+      Math.floor(Math.random() * hardQuestions.length)
+    ];
+
+    return {
+      num1: chosen.num1,
+      symbol: chosen.symbol,
+      num2: chosen.num2,
+      answer: calculateAnswer(chosen),
+}
+}
 }

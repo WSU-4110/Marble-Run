@@ -19,6 +19,7 @@ let difficultQuestions = [];
 
 let questionsCurrentPage = 1;
 let questionsTotalPages = 1;
+let currentUserId = null;
 
 // Calculate the score for one race.
 function calculateScore(race) {
@@ -127,6 +128,48 @@ function calculateCorrectAnswer(question) {
     }
 }
 
+// Mark a question as no longer difficult, then refresh the table.
+async function removeDifficultQuestion(question, button) {
+    button.disabled = true;
+
+    try {
+        const { data, error } = await db
+    .from('question_history')
+    .delete()
+    .eq('user_id', currentUserId)
+    .eq('num1', question.num1)
+    .eq('symbol', question.symbol)
+    .eq('num2', question.num2)
+    .select();
+
+        if (error) throw error;
+
+        // An update blocked by row-level security returns no error but no rows.
+        if (!data || data.length === 0) {
+            throw new Error('No rows were updated (check the UPDATE policy).');
+        }
+
+        difficultQuestions = difficultQuestions.filter((q) => q !== question);
+
+        questionsTotalPages = Math.max(
+            1,
+            Math.ceil(difficultQuestions.length / PAGE_SIZE)
+        );
+
+        // If the last item on the page was removed, step back a page.
+        if (questionsCurrentPage > questionsTotalPages) {
+            questionsCurrentPage = questionsTotalPages;
+        }
+
+        showDifficultQuestions();
+
+    } catch (error) {
+        console.error('Could not remove question:', error);
+        button.disabled = false;
+        alert('Could not remove that question. Please try again.');
+    }
+}
+
 // Display difficult questions for the current page.
 function showDifficultQuestions() {
     const table = document.getElementById('difficult-questions');
@@ -137,7 +180,7 @@ function showDifficultQuestions() {
         const row = table.insertRow();
         const cell = row.insertCell();
 
-        cell.colSpan = 3;
+        cell.colSpan = 4;
         cell.textContent = 'No difficult questions recorded yet.';
     } else {
         const start = (questionsCurrentPage - 1) * PAGE_SIZE;
@@ -160,6 +203,22 @@ function showDifficultQuestions() {
                 const cell = row.insertCell();
                 cell.textContent = value;
             });
+
+            // Remove button
+            const buttonCell = row.insertCell();
+            const removeBtn = document.createElement('button');
+
+            removeBtn.type = 'button';
+            removeBtn.textContent = 'Remove';
+            removeBtn.setAttribute(
+                'aria-label',
+                `Remove ${question.num1} ${question.symbol} ${question.num2}`
+            );
+            removeBtn.addEventListener('click', () => {
+                removeDifficultQuestion(question, removeBtn);
+            });
+
+            buttonCell.appendChild(removeBtn);
         });
     }
 
@@ -248,6 +307,7 @@ function showProgressGraph() {
 
 // Retrieve the player's difficult questions from Supabase.
 async function loadDifficultQuestions(userId) {
+    currentUserId = userId;
     try {
         const { data, error } = await db
             .from('question_history')
@@ -277,7 +337,7 @@ async function loadDifficultQuestions(userId) {
         const row = table.insertRow();
         const cell = row.insertCell();
 
-        cell.colSpan = 3;
+        cell.colSpan = 4;
         cell.textContent = 'Could not load questions.';
 
         document.getElementById('questions-prev-page').disabled = true;

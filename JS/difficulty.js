@@ -3,9 +3,12 @@ const form = document.getElementById('level-form');
 form.addEventListener('submit', (event) => {
     event.preventDefault();
 
-    const difficulty = document.querySelector(
-        'input[name="difficulty"]:checked'
-    ).value;
+    const checkedDifficulty = document.querySelector('input[name="difficulty"]:checked');
+
+// If nothing is ticked, keep the existing saved value (e.g. "recommended").
+const difficulty = checkedDifficulty
+    ? checkedDifficulty.value
+    : (localStorage.getItem('difficulty') || 'easy');
 
     const operationInput = document.querySelectorAll(
         'input[name="operation"]:checked'
@@ -29,14 +32,28 @@ form.addEventListener('submit', (event) => {
 });
 
 const savedDifficulty = localStorage.getItem('difficulty') || 'easy';
-const savedOperation = JSON.parse(localStorage.getItem('operation')) || ['addition'];
+const savedOperation = JSON.parse(localStorage.getItem('operation')) || ['addition']
 
-document.querySelector(
-  `input[name="difficulty"][value="${savedDifficulty}"]`
-).checked = true;
+// "recommended" has no radio button, so this may find nothing.
+const difficultyInput = document.querySelector(
+    `input[name="difficulty"][value="${savedDifficulty}"]`
+);
+if (difficultyInput) {
+    difficultyInput.checked = true;
+}
 
 savedOperation.forEach((item) => {
-    document.querySelector(
-      `input[name="operation"][value="${item}"]`
-    ).checked = true;
+    const input = document.querySelector(
+        `input[name="operation"][value="${item}"]`
+    );
+    if (input) {
+        input.checked = true;
+    }
 });
+
+const recommendedButton = document.getElementById('recommended-btn');
+
+recommendedButton.addEventListener('click', () => {
+    localStorage.setItem('difficulty', 'recommended');
+    window.location.href = 'start-screen.HTML';
+});;
