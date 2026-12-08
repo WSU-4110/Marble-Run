@@ -14,6 +14,12 @@ const MAX_RACES = 30;
 let currentPage = 1;
 let totalPages = 1;
 
+// Stores questions the player frequently struggles with.
+let difficultQuestions = [];
+
+let questionsCurrentPage = 1;
+let questionsTotalPages = 1;
+
 // Calculate the score for one race.
 function calculateScore(race) {
     const total = race.correct + race.wrong + race.timeouts;
@@ -103,7 +109,70 @@ function showRaceHistory() {
         currentPage === totalPages;
 }
 
+// Calculate the correct answer for a stored question.
+function calculateCorrectAnswer(question) {
+    const { num1, symbol, num2 } = question;
 
+    switch (symbol) {
+        case '+':
+            return num1 + num2;
+        case '-':
+            return num1 - num2;
+        case '*':
+            return num1 * num2;
+        case '/':
+            return num2 !== 0 ? num1 / num2 : 'N/A';
+        default:
+            return 'N/A';
+    }
+}
+
+// Display difficult questions for the current page.
+function showDifficultQuestions() {
+    const table = document.getElementById('difficult-questions');
+
+    table.innerHTML = '';
+
+    if (difficultQuestions.length === 0) {
+        const row = table.insertRow();
+        const cell = row.insertCell();
+
+        cell.colSpan = 3;
+        cell.textContent = 'No difficult questions recorded yet.';
+    } else {
+        const start = (questionsCurrentPage - 1) * PAGE_SIZE;
+
+        const questionsOnPage = difficultQuestions.slice(
+            start,
+            start + PAGE_SIZE
+        );
+
+        questionsOnPage.forEach((question) => {
+            const row = table.insertRow();
+
+            const values = [
+                `${question.num1} ${question.symbol} ${question.num2}`,
+                question.failure_count,
+                calculateCorrectAnswer(question)
+            ];
+
+            values.forEach((value) => {
+                const cell = row.insertCell();
+                cell.textContent = value;
+            });
+        });
+    }
+
+    // Update pagination controls.
+    document.getElementById('questions-page-info').textContent =
+        `Page ${questionsCurrentPage} of ${questionsTotalPages}`;
+
+    document.getElementById('questions-prev-page').disabled =
+        questionsCurrentPage === 1;
+
+    document.getElementById('questions-next-page').disabled =
+        questionsCurrentPage === questionsTotalPages;
+}
 
 let scoreChart = null;
 
@@ -177,7 +246,44 @@ function showProgressGraph() {
     });
 }
 
+// Retrieve the player's difficult questions from Supabase.
+async function loadDifficultQuestions(userId) {
+    try {
+        const { data, error } = await db
+            .from('question_history')
+            .select('num1, symbol, num2, failure_count')
+            .eq('user_id', userId)
+            .eq('is_difficult', true)
+            .order('failure_count', { ascending: false });
 
+        if (error) throw error;
+
+        difficultQuestions = data || [];
+
+        questionsCurrentPage = 1;
+        questionsTotalPages = Math.max(
+            1,
+            Math.ceil(difficultQuestions.length / PAGE_SIZE)
+        );
+
+        showDifficultQuestions();
+
+    } catch (error) {
+        console.error('Could not load difficult questions:', error);
+
+        const table = document.getElementById('difficult-questions');
+        table.innerHTML = '';
+
+        const row = table.insertRow();
+        const cell = row.insertCell();
+
+        cell.colSpan = 3;
+        cell.textContent = 'Could not load questions.';
+
+        document.getElementById('questions-prev-page').disabled = true;
+        document.getElementById('questions-next-page').disabled = true;
+    }
+}
 
 // Retrieve the player's races from Supabase.
 async function loadProgress() {
@@ -191,6 +297,10 @@ async function loadProgress() {
             showSummary();
             showRaceHistory();
             showProgressGraph();
+            showDifficultQuestions();
+
+            document.querySelector('#difficult-questions td').textContent =
+                'Log in to track and review your difficult questions.';
 
 
             return;
@@ -217,7 +327,7 @@ async function loadProgress() {
         showRaceHistory();
         showProgressGraph();
 
-
+        await loadDifficultQuestions(profile.id);
 
         console.log('Race history loaded:', raceResults);
 
@@ -231,26 +341,43 @@ async function loadProgress() {
 
 const progressTab = document.getElementById('progress-tab');
 const historyTab = document.getElementById('history-tab');
+const questionsTab = document.getElementById('questions-tab');
 
 const progressSection = document.getElementById('progress-section');
 const historySection = document.getElementById('history-section');
+const questionsSection = document.getElementById('questions-section');
 
-// Show Score Progress when its tab is clicked
+// Show Score Progress.
 progressTab.addEventListener('click', () => {
     progressSection.hidden = false;
     historySection.hidden = true;
+    questionsSection.hidden = true;
 
     progressTab.classList.add('active');
     historyTab.classList.remove('active');
+    questionsTab.classList.remove('active');
 });
 
-// Show Race History when its tab is clicked
+// Show Race History.
 historyTab.addEventListener('click', () => {
     progressSection.hidden = true;
     historySection.hidden = false;
+    questionsSection.hidden = true;
 
     historyTab.classList.add('active');
     progressTab.classList.remove('active');
+    questionsTab.classList.remove('active');
+});
+
+// Show Questions to Practice.
+questionsTab.addEventListener('click', () => {
+    progressSection.hidden = true;
+    historySection.hidden = true;
+    questionsSection.hidden = false;
+
+    questionsTab.classList.add('active');
+    progressTab.classList.remove('active');
+    historyTab.classList.remove('active');
 });
 
 document.getElementById('prev-page').addEventListener('click', () => {
@@ -264,6 +391,22 @@ document.getElementById('next-page').addEventListener('click', () => {
     if (currentPage < totalPages) {
         currentPage++;
         showRaceHistory();
+    }
+});
+
+// Navigate to the previous page of difficult questions.
+document.getElementById('questions-prev-page').addEventListener('click', () => {
+    if (questionsCurrentPage > 1) {
+        questionsCurrentPage--;
+        showDifficultQuestions();
+    }
+});
+
+// Navigate to the next page of difficult questions.
+document.getElementById('questions-next-page').addEventListener('click', () => {
+    if (questionsCurrentPage < questionsTotalPages) {
+        questionsCurrentPage++;
+        showDifficultQuestions();
     }
 });
 

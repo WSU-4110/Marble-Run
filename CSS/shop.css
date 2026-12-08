@@ -280,3 +280,6 @@ body {
 .preview.skill.slowdown {
     background: linear-gradient(135deg, #87CEEB, #4682B4);
 }
+.preview.skill.amulet {
+    background: linear-gradient(135deg, #D8B4FE, #A855F7);
+}

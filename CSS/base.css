@@ -84,6 +84,12 @@ button:focus-visible {
     font-size: .95rem;
 }
 
+.hint {
+    margin: 4px 0 10px;
+    font-size: .85rem;
+    opacity: .75;
+}
+
 .msg.error {
     color: #B3261E;
 }

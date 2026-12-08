@@ -7,7 +7,8 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "repository": {
     "type": "git",
@@ -22,6 +23,7 @@
   },
   "homepage": "https://github.com/WSU-4110/Marble-Run#readme",
   "devDependencies": {
+    "jsdom": "^31.0.1",
     "vitest": "^5.1.1"
   },
   "dependencies": {

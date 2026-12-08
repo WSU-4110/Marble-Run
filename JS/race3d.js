@@ -10,6 +10,12 @@ import {
     IceCrystalFreezeStrategy,
     FrostParticleFreezeStrategy,
 } from './freezeStrategies.js';
+
+import {
+    AmuletContext,
+    ShieldAmuletStrategy,
+} from './amuletStrategies.js';
+
 import { createSceneryForLandscape } from './sceneryStrategies.js';
 
 const TRACK_WIDTH = 4;
@@ -67,6 +73,10 @@ const freezeContexts = new Map();   // laneIndex -> { context, anchor }
 let freezeStrategyFactory = () => new IceCrystalFreezeStrategy();
 let _lastFreezeTime = performance.now();
 
+// Amulet shield animation
+let amuletContext = null;
+let amuletAnchor = null;
+
 // Builds the scene and resolves once every texture has loaded and the first frame is drawn,
 // so the page can stay hidden until then (no flash of plain colors / default images).
 // options.images = { marble, landscape, track } equipped image paths (optional).
@@ -104,6 +114,14 @@ export async function initRace3D(canvas, options = {}) {
 
     flameContext = new FlameContext(new ConeFlameStrategy());
     flameContext.mount(playerFlameAnchor, scene);
+
+    // Create the Amulet shield anchor around the player's marble
+    amuletAnchor = new THREE.Group();
+    amuletAnchor.position.set(0, MARBLE_RADIUS, 0);
+    scene.add(amuletAnchor);
+
+    amuletContext = new AmuletContext(new ShieldAmuletStrategy());
+    amuletContext.mount(amuletAnchor, scene);
 
     // Build a freeze context + non-rotating anchor for each bot lane.
     // Bots are lanes 1 and 2 (0 is the player).
@@ -198,6 +216,13 @@ export function activateFreeze(laneIndex) {
 export function deactivateFreeze(laneIndex) {
     const entry = freezeContexts.get(laneIndex);
     if (entry) entry.context.deactivate();
+}
+
+// Amulet animation
+export function activateAmulet() {
+    if (amuletContext) {
+        amuletContext.activate();
+    }
 }
 
 /**
@@ -362,6 +387,10 @@ function renderFrame() {
                 playerZ + FLAME_TRAIL_Z
             );
         }
+
+        if (amuletAnchor) {
+            amuletAnchor.position.set(0, MARBLE_RADIUS, playerZ);
+}
     }
 
     for (const bot of botStates) {
@@ -388,11 +417,15 @@ function renderFrame() {
     sun.target.position.set(0, 0, playerZ);
 
     // Update the flame effect with the frame delta
+    const now = performance.now();
+    const dt = Math.min((now - _lastFlameTime) / 1000, 0.1);
+    _lastFlameTime = now;
     if (flameContext) {
-        const now = performance.now();
-        const dt = Math.min((now - _lastFlameTime) / 1000, 0.1);
-        _lastFlameTime = now;
         flameContext.update(dt);
+    }
+
+    if (amuletContext) {
+        amuletContext.update(dt);
     }
 
     // Update all freeze effects with the frame delta

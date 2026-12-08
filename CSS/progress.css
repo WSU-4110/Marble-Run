@@ -180,9 +180,14 @@ th {
     cursor: not-allowed;
 }
 
-#page-info {
+#page-info,
+#questions-page-info {
     font-weight: 800;
     text-align: center;
+}
+
+#questions-section p {
+    margin-bottom: 20px;
 }
 
 /* Keep whichever tab is hidden invisible */
