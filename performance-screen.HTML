@@ -9,6 +9,7 @@
         rel="stylesheet">
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/start.css">
+    <link rel="stylesheet" href="css/results.css">
 </head>
 
 <body>
@@ -29,16 +30,16 @@
     <main class="start">
         <p class="greeting" id="greeting"></p>
         <h1>Results</h1>
-        <p class="lead">Race Complete</p>
+        <p class="lead" id="lead">Race Complete</p>
 
         <section class="results-list" aria-labelledby="rules-title">
-            <div class="result-item" id="place">Placed in: --</div>
-            <div class="result-item" id="score">Score: --%</div>
-            <div class="result-item" id="correct">Correct Answers: --</div>
-            <div class="result-item" id="wrong">Wrong Answers: --</div>
-            <div class="result-item" id="unanswered">Unanswered Questions: --</div>
-            <div class="result-item" id="coins">Coins Earned: --</div>
-        </section>
+    <div class="result-item" id="place">Placed in: <span class="value">--</span></div>
+    <div class="result-item" id="score">Score: <span class="value">--</span>%</div>
+    <div class="result-item" id="correct">Correct answers: <span class="value">--</span></div>
+    <div class="result-item" id="wrong">Wrong answers: <span class="value">--</span></div>
+    <div class="result-item" id="unanswered">Unanswered questions: <span class="value">--</span></div>
+    <div class="result-item" id="coins">Coins earned: <span class="value">--</span></div>
+</section>
 
         <!-- Changed Go Home to a button and gave it the same class as Race Again -->
         <button class="start-btn" id="home-btn" type="button" onclick="window.location.href='start-screen.HTML'">Home</button>

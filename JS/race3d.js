@@ -49,6 +49,18 @@ const COLORS = {
     finishLight: '#ffffff',
 };
 
+const CONFETTI_COUNT = 400;           // max pieces alive at once
+const CONFETTI_EMIT_SECONDS = 1.8;    // how long new pieces keep spawning
+const CONFETTI_PER_SECOND = 200;
+const CONFETTI_COLORS = [0xff595e, 0xffca3a, 0x8ac926, 0x1982c4, 0x6a4c93, 0xffffff];
+
+let confettiMesh = null;
+let confettiPieces = [];
+let confettiEmitLeft = 0;       // seconds of emitting remaining
+let confettiSpawnDebt = 0;      // fractional pieces carried between frames
+const _confettiDummy = new THREE.Object3D();
+
+
 let renderer, scene, camera, sun;
 let ground, track;              // kept so the shop's equipped images can be applied later
 let groundLength = 0, trackLength = 0;
@@ -100,6 +112,7 @@ export async function initRace3D(canvas, options = {}) {
         ...addMarbles(images.marble),   // player gets the equipped marble, bots their own design
     ];
     addFinishLine();
+    createConfetti();
     addScenery(images.landscape);
 
     resize();
@@ -153,6 +166,7 @@ export function setBotStates(bots) {
 export function resetRace3D() {
     distance = 0;
     botStates = [];
+    deactivateConfetti();
     if (flameContext) flameContext.deactivate();
     for (const entry of freezeContexts.values()) {
         entry.context.deactivate();
@@ -239,6 +253,127 @@ export function setFreezeStrategy(strategyFactory) {
 
 // Re-export freeze strategies so game.js can pick one from a single place.
 export { IceCrystalFreezeStrategy, FrostParticleFreezeStrategy };
+
+// ---------- confetti ----------
+
+function createConfetti() {
+    const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+    confettiMesh = new THREE.InstancedMesh(
+        new THREE.PlaneGeometry(0.18, 0.12),
+        material,
+        CONFETTI_COUNT
+    );
+    confettiMesh.frustumCulled = false;   // pieces move around, so don't cull by the origin
+    confettiMesh.visible = false;
+
+    const color = new THREE.Color();
+    confettiPieces = [];
+    for (let i = 0; i < CONFETTI_COUNT; i++) {
+        color.set(CONFETTI_COLORS[i % CONFETTI_COLORS.length]);
+        confettiMesh.setColorAt(i, color);
+        confettiPieces.push({
+            alive: false,
+            life: 0,
+            phase: 0,
+            pos: new THREE.Vector3(),
+            vel: new THREE.Vector3(),
+            rot: new THREE.Vector3(),
+            spin: new THREE.Vector3(),
+        });
+    }
+    confettiMesh.instanceColor.needsUpdate = true;
+    scene.add(confettiMesh);
+}
+
+function spawnConfettiPiece() {
+    const piece = confettiPieces.find((p) => !p.alive);
+    if (!piece) return;
+
+    const playerZ = -distance;
+    piece.alive = true;
+    piece.life = 3 + Math.random() * 1.5;
+    piece.phase = Math.random() * Math.PI * 2;
+    // Appear above and ahead of the marble so the camera sees them
+    piece.pos.set(
+        (Math.random() - 0.5) * 7,
+        3.5 + Math.random() * 3,
+        playerZ - 2 - Math.random() * 12
+    );
+    piece.vel.set(
+        (Math.random() - 0.5) * 3,
+        Math.random() * 3,
+        (Math.random() - 0.5) * 2
+    );
+    piece.rot.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+    piece.spin.set(
+        (Math.random() - 0.5) * 12,
+        (Math.random() - 0.5) * 12,
+        (Math.random() - 0.5) * 12
+    );
+}
+
+function updateConfetti(dt) {
+    if (!confettiMesh || !confettiMesh.visible) return;
+
+    // Keep spawning while the burst is active
+    if (confettiEmitLeft > 0) {
+        confettiEmitLeft -= dt;
+        confettiSpawnDebt += CONFETTI_PER_SECOND * dt;
+        while (confettiSpawnDebt >= 1) {
+            spawnConfettiPiece();
+            confettiSpawnDebt -= 1;
+        }
+    }
+
+    let anyAlive = false;
+    for (let i = 0; i < confettiPieces.length; i++) {
+        const p = confettiPieces[i];
+
+        if (p.alive) {
+            p.life -= dt;
+            p.phase += dt * 4;
+
+            // Gravity with a slow "paper" fall speed, plus a little sideways flutter
+            p.vel.y = Math.max(p.vel.y - 6 * dt, -1.8);
+            p.pos.x += (p.vel.x + Math.sin(p.phase) * 0.8) * dt;
+            p.pos.y += p.vel.y * dt;
+            p.pos.z += p.vel.z * dt;
+            p.rot.addScaledVector(p.spin, dt);
+
+            if (p.life <= 0 || p.pos.y < 0.02) p.alive = false;
+        }
+
+        if (p.alive) {
+            anyAlive = true;
+            _confettiDummy.position.copy(p.pos);
+            _confettiDummy.rotation.set(p.rot.x, p.rot.y, p.rot.z);
+            _confettiDummy.scale.setScalar(1);
+        } else {
+            _confettiDummy.position.set(0, -100, 0);
+            _confettiDummy.scale.setScalar(0);
+        }
+        _confettiDummy.updateMatrix();
+        confettiMesh.setMatrixAt(i, _confettiDummy.matrix);
+    }
+    confettiMesh.instanceMatrix.needsUpdate = true;
+
+    // Hide the mesh once everything has landed
+    if (!anyAlive && confettiEmitLeft <= 0) confettiMesh.visible = false;
+}
+
+export function activateConfetti() {
+    if (!confettiMesh) return;
+    confettiMesh.visible = true;
+    confettiEmitLeft = CONFETTI_EMIT_SECONDS;
+    confettiSpawnDebt = 0;
+}
+
+export function deactivateConfetti() {
+    confettiEmitLeft = 0;
+    for (const p of confettiPieces) p.alive = false;
+    if (confettiMesh) confettiMesh.visible = false;
+}
+
 
 // ---------- scene setup ----------
 
@@ -427,6 +562,8 @@ function renderFrame() {
     if (amuletContext) {
         amuletContext.update(dt);
     }
+
+    updateConfetti(dt);
 
     // Update all freeze effects with the frame delta
     if (freezeContexts.size > 0) {
