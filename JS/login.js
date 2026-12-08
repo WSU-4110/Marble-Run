@@ -3,7 +3,7 @@ import { getProfile, START_PAGE } from './auth.js';
 import { startGuestSession } from './auth.js';
 import { checkPassword, checkPlayerName, cleanPlayerName } from './validation.js';
 
-//healper function to get an element by id
+//helper function to get an element by id
 const searchId = (id) => document.getElementById(id);
 let mode = 'SI'; // 'SI' = log in, 'SU' = create account
 
@@ -20,7 +20,11 @@ function setMode(next) {
     searchId('password-hint').classList.toggle('hidden', next === 'SI');
     searchId('password').autocomplete = next === 'SI' ? 'current-password' : 'new-password';
     searchId('submit').textContent = next === 'SI' ? 'Log in' : 'Create account';
-    //chnages the text of the submit button based on the mode
+    
+    // Hide the guest button when creating an account
+    searchId('guest-btn').classList.toggle('hidden', next === 'SU');
+    
+    //changes the text of the submit button based on the mode
     say('');
 }
 
