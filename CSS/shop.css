@@ -1,12 +1,114 @@
+/* shop.css */
 body {
+    margin: 0;
     min-height: 100vh;
-    background: #14213d;
-    color: #14213d;
     font-family: 'Nunito', sans-serif;
+    color: #2d1b69;
+    /* Matching start-screen background */
+    background: linear-gradient(to top right, #737EF6 0%, #D4AFF5 100%);
+    overflow-y: auto;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
-/* ---------- Top bar ---------- */
+/* ---- Decorative arithmetic symbols ---- */
+.math-symbol {
+    position: fixed;
+    z-index: 0;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.12) 60%, transparent 72%);
+    box-shadow:
+        0 0 60px rgba(255, 255, 255, 0.35),
+        inset 0 0 40px rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    user-select: none;
+    pointer-events: none;
+    color: rgba(255, 255, 255, 0.55);
+    text-shadow: 0 2px 24px rgba(120, 80, 220, 0.25);
+}
+
+.math-symbol.plus    { top: 8%;  left: 6%;  width: 220px; height: 220px; font-size: 8rem;  color: rgba(255, 255, 255, 0.55); }
+.math-symbol.minus   { top: 12%; right: 7%; width: 260px; height: 260px; font-size: 10rem; color: rgba(255, 220, 240, 0.65); }
+.math-symbol.times   { bottom: 6%; left: 8%; width: 300px; height: 300px; font-size: 10rem; color: rgba(220, 210, 255, 0.6); }
+.math-symbol.divide  { bottom: 10%; right: 6%; width: 200px; height: 200px; font-size: 8rem;  color: rgba(255, 235, 210, 0.6); }
+
+.math-symbol.small { width: 110px; height: 110px; font-size: 3.5rem; opacity: 0.8; }
+.math-symbol.small.plus   { top: 42%; left: 3%; }
+.math-symbol.small.times  { top: 55%; right: 3%; }
+.math-symbol.small.divide { top: 78%; left: 16%; }
+.math-symbol.small.minus  { top: 30%; right: 22%; }
+
+/* ---------- Unified Button Styling ---------- */
+.back-btn,
+.tab,
+.btn {
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #2d1b69;
+    font-family: 'Fredoka', sans-serif;
+    cursor: pointer;
+    box-shadow: none; 
+    box-sizing: border-box;
+    text-decoration: none;
+    display: block;
+    text-align: center;
+    transition: background 0.2s ease;
+    padding: 12px;
+    font-size: 1.2rem;
+}
+
+/* Hover states matching the start screen */
+.back-btn:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #ACE8FC 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.tab[aria-selected="true"] {
+    background: radial-gradient(circle, #FFFFFF 0%, #908EF7 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.tab:hover:not([aria-selected="true"]) {
+    background: radial-gradient(circle, #FFFFFF 0%, #E69AB7 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.btn.buy:hover:not(:disabled) {
+    background: radial-gradient(circle, #FFFFFF 0%, #D7B1F9 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.btn.equip:hover:not(:disabled) {
+    background: radial-gradient(circle, #FFFFFF 0%, #ACE8FC 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.btn.ghost:hover:not(:disabled) {
+    background: radial-gradient(circle, #FFFFFF 0%, #E69AB7 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.btn:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+/* Top bar */
 .shop-top {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -17,74 +119,76 @@ body {
 }
 
 .shop-top h1 {
-    color: #e5f0ff;
+    color: #2d1b69;
     font-family: 'Fredoka', sans-serif;
     font-size: clamp(2rem, 6vw, 2.8rem);
+    text-shadow: 0 2px 12px rgba(255, 255, 255, 0.5);
+    margin: 0;
 }
 
-.back-btn {
-    padding: 8px 16px;
-    background: #e5f0ff;
-    color: #14213d;
+.shop-top .back-btn,
+.shop-top .coins {
+    width: auto;
+    padding: 10px 20px;
+    font-size: 1.1rem;
     border-radius: 12px;
-    font-family: 'Fredoka', sans-serif;
-    text-decoration: none;
-}
-
-.back-btn:hover {
-    background: #fca311;
 }
 
 .coins {
-    padding: 8px 16px;
-    background: #fff;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-radius: 999px;
     font-family: 'Fredoka', sans-serif;
-    font-size: 1.15rem;
     font-weight: 600;
+    color: #2d1b69;
+    padding: 8px 16px;
 }
 
-/* ---------- Main panel ---------- */
+/* Main panel */
 .shop {
+    position: relative;
+    z-index: 2;
     width: min(960px, 92%);
     margin: 0 auto 40px;
     padding: 24px;
-    background: #e5f0ff;
-    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 28px;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow:
+        0 18px 50px rgba(80, 50, 160, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .guest-note {
     margin: 0 0 16px;
     padding: 10px 14px;
-    background: #fff4d6;
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.6);
     border-radius: 12px;
     font-weight: 600;
+    color: #2d1b69;
 }
 
 .tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    margin-bottom: 12px;
 }
 
+/* Override for tabs to behave correctly inside flex container */
 .tab {
     flex: 1 1 120px;
-    padding: 10px 14px;
-    border: 2px solid #14213d;
-    border-radius: 12px;
-    background: #fff;
-    color: #14213d;
-    font-family: 'Fredoka', sans-serif;
-    font-size: 1.1rem;
-    cursor: pointer;
-}
-
-.tab[aria-selected="true"] {
-    background: #fca311;
+    width: auto;
 }
 
 .msg {
     min-height: 1.5em;
+    font-weight: 600;
 }
 
 .msg.error {
@@ -95,7 +199,7 @@ body {
     color: #1e7a5f;
 }
 
-/* ---------- Item cards ---------- */
+/* Item cards */
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -105,6 +209,7 @@ body {
 .loading {
     grid-column: 1 / -1;
     text-align: center;
+    font-weight: 600;
 }
 
 .card {
@@ -113,24 +218,30 @@ body {
     flex-direction: column;
     gap: 8px;
     padding: 14px;
-    background: #fff;
-    border: 3px solid transparent;
+    background: rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
     border-radius: 18px;
+    box-shadow: 0 4px 16px rgba(80, 50, 160, 0.1);
 }
 
 .card.equipped {
     border-color: #1e9e87;
+    box-shadow: 0 0 12px rgba(30, 158, 135, 0.4);
 }
 
 .card h3 {
     margin: 0;
     font-family: 'Fredoka', sans-serif;
     font-size: 1.15rem;
+    color: #2d1b69;
 }
 
 .price {
     margin: 0;
     font-weight: 800;
+    color: #4c3a99;
 }
 
 .badge {
@@ -149,17 +260,14 @@ body {
     background: #1e9e87;
 }
 
-/* ---------- Previews (drawn from each item's colors) ---------- */
+/* Previews */
 .preview {
     height: 110px;
     border-radius: 12px;
     display: grid;
     place-items: center;
     overflow: hidden;
-}
-
-.preview.marble {
-    background: #f2f6fc;
+    background: rgba(255, 255, 255, 0.2);
 }
 
 .preview.marble .ball {
@@ -184,14 +292,12 @@ body {
     background: repeating-linear-gradient(to bottom, var(--c1) 0 14px, var(--c2) 14px 28px);
 }
 
-/* Item pictures from the images folder fill the preview box */
 .preview.has-image img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-/* Marble pictures are shown as a ball */
 .preview.marble.has-image img {
     width: 84px;
     height: 84px;
@@ -199,45 +305,17 @@ body {
     box-shadow: 0 8px 12px rgba(0, 0, 0, .25);
 }
 
-/* ---------- Buttons ---------- */
-.btn {
-    margin-top: auto;
-    width: 100%;
-    padding: 10px;
-    border: 2px solid #14213d;
-    border-radius: 12px;
-    font-family: 'Fredoka', sans-serif;
-    font-size: 1rem;
-    cursor: pointer;
+.preview.skill {
+    background: linear-gradient(135deg, #ffe0b2, #ff9800);
+}
+.preview.skill.slowdown {
+    background: linear-gradient(135deg, #87CEEB, #4682B4);
+}
+.preview.skill.amulet {
+    background: linear-gradient(135deg, #D8B4FE, #A855F7);
 }
 
-.btn.buy {
-    background: #fca311;
-    color: #14213d;
-}
-
-.btn.equip {
-    background: #fff;
-    color: #14213d;
-}
-
-.btn.buy:hover:not(:disabled),
-.btn.equip:hover:not(:disabled) {
-    filter: brightness(1.08);
-    background: #ffc04d;
-}
-
-.btn.ghost {
-    background: #fff;
-    color: #14213d;
-}
-
-.btn:disabled {
-    opacity: .55;
-    cursor: not-allowed;
-}
-
-/* ---------- Confirm modal ---------- */
+/* Modal */
 .modal {
     position: fixed;
     inset: 0;
@@ -245,7 +323,9 @@ body {
     display: grid;
     place-items: center;
     padding: 16px;
-    background: rgba(0, 0, 0, .6);
+    background: rgba(45, 27, 105, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
 }
 
 .modal[hidden] {
@@ -255,14 +335,20 @@ body {
 .modal-panel {
     width: min(380px, 100%);
     padding: 24px;
-    background: #e5f0ff;
+    background: rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.55);
     border-radius: 24px;
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    color: #2d1b69;
+    box-shadow: 0 18px 50px rgba(80, 50, 160, 0.3);
     text-align: center;
 }
 
 .modal-panel h2 {
     font-family: 'Fredoka', sans-serif;
     font-size: 1.8rem;
+    margin-top: 0;
 }
 
 .confirm-preview .preview {
@@ -273,13 +359,9 @@ body {
 .modal-actions {
     display: flex;
     gap: 10px;
+    margin-top: 16px;
 }
-.preview.skill {
-    background: linear-gradient(135deg, #ffe0b2, #ff9800);
-}
-.preview.skill.slowdown {
-    background: linear-gradient(135deg, #87CEEB, #4682B4);
-}
-.preview.skill.amulet {
-    background: linear-gradient(135deg, #D8B4FE, #A855F7);
+
+.modal-actions .btn {
+    margin-top: 0;
 }

@@ -1,21 +1,63 @@
+/* login.css */
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Nunito', sans-serif;
+    color: #2d1b69;
+    /* Matching start-screen background */
+    background: linear-gradient(to top right, #737EF6 0%, #D4AFF5 100%);
+    /* Changed from hidden to auto to allow scrolling */
+    overflow-y: auto; 
+    position: relative;
+}
+
 body.checking {
     visibility: hidden;
 }
+
+/* ---- Decorative arithmetic symbols ---- */
+.math-symbol {
+    position: fixed;
+    z-index: 0;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.12) 60%, transparent 72%);
+    box-shadow:
+        0 0 60px rgba(255, 255, 255, 0.35),
+        inset 0 0 40px rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    user-select: none;
+    pointer-events: none;
+    color: rgba(255, 255, 255, 0.55);
+    text-shadow: 0 2px 24px rgba(120, 80, 220, 0.25);
+}
+
+.math-symbol.plus    { top: 8%;  left: 6%;  width: 220px; height: 220px; font-size: 8rem;  color: rgba(255, 255, 255, 0.55); }
+.math-symbol.minus   { top: 12%; right: 7%; width: 260px; height: 260px; font-size: 10rem; color: rgba(255, 220, 240, 0.65); }
+.math-symbol.times   { bottom: 6%; left: 8%; width: 300px; height: 300px; font-size: 10rem; color: rgba(220, 210, 255, 0.6); }
+.math-symbol.divide  { bottom: 10%; right: 6%; width: 200px; height: 200px; font-size: 8rem;  color: rgba(255, 235, 210, 0.6); }
+
+.math-symbol.small { width: 110px; height: 110px; font-size: 3.5rem; opacity: 0.8; }
+.math-symbol.small.plus   { top: 42%; left: 3%; }
+.math-symbol.small.times  { top: 55%; right: 3%; }
+.math-symbol.small.divide { top: 78%; left: 16%; }
+.math-symbol.small.minus  { top: 30%; right: 22%; }
+
 main {
+    position: relative;
+    z-index: 2;
     min-height: 100vh;
-    padding: 40px 18px;
+    /* Adjusted padding to allow breathing room when scrolling */
+    padding: 40px 18px; 
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-}
-
-.background {
-    position: fixed;
-    inset: 0;
-    filter: blur(15px);
-    z-index: -1;
-    background: url('../images/background2.jpg') center/cover no-repeat;
 }
 
 .intro {
@@ -23,43 +65,203 @@ main {
     margin-bottom: 28px;
 }
 
+h1 {
+    font-family: 'Fredoka', sans-serif;
+    color: #2d1b69;
+    font-size: 2.8rem;
+    text-shadow: 0 2px 12px rgba(255, 255, 255, 0.5);
+    margin: 0;
+}
+
 .lead {
     margin: 12px auto 0;
     max-width: 32ch;
     font-size: 1.1rem;
+    color: #5a4a9e;
+    font-weight: 600;
 }
 
 .card {
+    position: relative;
+    z-index: 2;
     width: 100%;
     max-width: 440px;
-    padding: 28px;
-    background: #fff;
-    border: 2px solid var(--ink);
+    /* Reduced bottom padding */
+    padding: 28px 28px 20px; 
+    background: rgba(255, 255, 255, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.5);
     border-radius: 22px;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow:
+        0 18px 50px rgba(80, 50, 160, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    text-align: center;
+    /* Added margin bottom so it doesn't touch the screen edge when scrolling */
+    margin-bottom: 40px; 
 }
 
+/* Tabs */
 .tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
     padding: 5px;
-    margin-bottom: 8px;
-    background: var(--track);
+    margin-bottom: 20px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.4);
     border-radius: 999px;
 }
 
 .tabs button {
     padding: 10px;
-    border: 0;
+    border: 1px solid transparent;
     border-radius: 999px;
     background: transparent;
-    color: var(--ink);
-    font: inherit;
-    font-weight: 800;
+    color: #4c3a99;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.1rem;
     cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.tabs button:hover:not([aria-selected="true"]) {
+    background: radial-gradient(circle, #FFFFFF 0%, #D7B1F9 100%);
 }
 
 .tabs button[aria-selected="true"] {
-    background: var(--ink);
-    color: #fff;
+    background: radial-gradient(circle, #FFFFFF 0%, #908EF7 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+    color: #2d1b69;
+    box-shadow: 0 4px 10px rgba(80, 50, 160, 0.15);
+}
+
+/* Form Elements */
+label {
+    display: block;
+    text-align: left;
+    font-weight: 800;
+    font-size: 0.95rem;
+    margin: 14px 0 6px;
+    color: #2d1b69;
+}
+
+input {
+    width: 100%;
+    padding: 12px 14px;
+    font: inherit;
+    color: #2d1b69;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.5);
+    box-sizing: border-box;
+    transition: background 0.2s ease;
+}
+
+input:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.8);
+    border-color: #908EF7;
+}
+
+.hint {
+    text-align: left;
+    margin: 4px 0 10px;
+    font-size: 0.85rem;
+    opacity: 0.75;
+    color: #4c3a99;
+}
+
+/* Unified Buttons */
+.primary, 
+#guest-btn, 
+.forgot-btn {
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #2d1b69;
+    font-family: 'Fredoka', sans-serif;
+    cursor: pointer;
+    box-sizing: border-box;
+    text-align: center;
+    transition: background 0.2s ease;
+    padding: 14px;
+    font-size: 1.2rem;
+    display: block;
+    text-decoration: none;
+}
+
+/* Login/Signup Submit Button: #ACE8FC */
+.primary {
+    margin-top: 20px;
+    font-size: 1.4rem;
+    padding: 16px;
+    margin-bottom: 0; 
+}
+
+.primary:hover:not(:disabled) {
+    background: radial-gradient(circle, #FFFFFF 0%, #ACE8FC 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.primary:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+/* Play as Guest Button: #E69AB7 */
+#guest-btn {
+    margin-top: 12px;
+    margin-bottom: 0;
+}
+
+#guest-btn:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #E69AB7 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+/* Forgot Password Button: #D7B1F9 */
+.forgot-btn {
+    margin-top: 16px;
+    margin-bottom: 0;
+    background: transparent;
+    border-color: transparent;
+    font-size: 1rem;
+    color: #4c3a99;
+}
+
+.forgot-btn:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #D7B1F9 100%);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: #2d1b69;
+}
+
+/* Message */
+.msg {
+    min-height: 1.5em;
+    margin: 14px 0 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-align: center;
+}
+
+.msg.error {
+    color: #B3261E;
+}
+
+.msg.ok {
+    color: #1E9E87;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media (max-width: 480px) {
+    .math-symbol.small {
+        display: none;
+    }
 }
