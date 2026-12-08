@@ -32,14 +32,16 @@
 
                 <div id="signup-fields" class="hidden">
                     <label for="name">Player name</label>
-                    <input id="name" maxlength="20">
+                    <input id="name" minlength="3" maxlength="20" autocomplete="nickname">
+                    <p class="hint">Shown on the public leaderboard, so don't use your real name. 3-20 letters, numbers, spaces, _ or -.</p>
                 </div>
 
                 <label for="email">Email</label>
                 <input id="email" type="email" required>
 
                 <label for="password">Password</label>
-                <input id="password" type="password" minlength="6" required>
+                <input id="password" type="password" maxlength="72" autocomplete="current-password" required>
+                <p class="hint hidden" id="password-hint">At least 8 characters, with a letter and a number.</p>
 
                 <button class="primary" id="submit" type="submit">Log in</button>
                 <p class="msg" id="msg" role="status" aria-live="polite"></p>

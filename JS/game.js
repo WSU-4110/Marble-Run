@@ -18,6 +18,7 @@ import {
     setFreezeStrategy,
     IceCrystalFreezeStrategy,
     FrostParticleFreezeStrategy,
+    activateAmulet,
 } from './race3d.js';
 import { QuestionTimer } from './questionTimer.js';
 import { BotFactory } from './bot.js';
@@ -87,6 +88,11 @@ let slowdownsOwned = 0;
 let slowdownCooldownEndsAt = 0;
 let slowdownBusy = false;
 
+// Amulet protection
+let amuletsOwned = 0;
+let amuletArmed = false;
+let amuletBusy = false;
+
 let totalTime = 0;
 let endingPlace = 1;
 
@@ -127,6 +133,46 @@ function currentSpeed(now) {
 
 function applyEffect(speed) {
     effect = { speed, endsAt: performance.now() + EFFECT_MS };
+}
+
+async function applySlowdownOrUseAmulet() {
+    if (!amuletArmed) {
+        applyEffect(SLOW_SPEED);
+        return;
+    }
+
+    if (amuletBusy) return;
+
+    amuletBusy = true;
+    amuletArmed = false;
+
+    const amuletButton = searchID('amulet');
+    amuletButton.disabled = true;
+    amuletButton.classList.remove('ready');
+
+    if (TEST_MODE) {
+        amuletsOwned = 0;
+    } else {
+        const { data, error } = await db.rpc('use_amulet');
+
+        if (error) {
+            console.error('Could not use Amulet:', error.message);
+            amuletBusy = false;
+            amuletArmed = false;
+            applyEffect(SLOW_SPEED);
+            return;
+        }
+
+        amuletsOwned = data.amulets;
+    }
+
+    activateAmulet();
+
+    amuletBusy = false;
+    amuletButton.textContent = '🛡️';
+    amuletButton.disabled = true;
+
+    say('Amulet protected you from slowing down!', 'ok');
 }
 
 function render(speed) {
@@ -237,17 +283,44 @@ function coastAfterFinish(startSpeed) {
     requestAnimationFrame(step);
 }
 
-function startRace() {
+async function showCountdown() {
+    const overlay = searchID('countdown-overlay');
+    const text = searchID('countdown-text');
+
+    overlay.hidden = false;
+
+    const steps = ['GET READY!', '3', '2', '1', 'GO!'];
+
+    for (const step of steps) {
+        text.textContent = step;
+        text.classList.toggle('go', step === 'GO!');
+
+        announce('race:countdown', { step });
+
+        // Restart the animation for each countdown step
+        text.classList.remove('pop');
+        void text.offsetWidth;
+        text.classList.add('pop');
+
+        await new Promise(resolve =>
+            setTimeout(resolve, step === 'GO!' ? 500 : 1000)
+        );
+    }
+
+    overlay.hidden = true;
+}
+
+async function startRace() {
 
     raceVersion++;
 
     distance = 0;
     effect = null;
     lastTime = null;
-    racing = true;
+    racing = false;
 
     totalTime = 0;
-    raceStartTime = performance.now();
+    // raceStartTime = performance.now();
     endingPlace = 1;
     correctAnswers = 0;
     wrongAnswers = 0;
@@ -288,11 +361,40 @@ function startRace() {
     slowdownButton.classList.toggle('ready', !slowdownButton.disabled);
     slowdownButton.textContent = '❄️';
 
+    // Reset Amulet activation for the new race
+    amuletArmed = false;
+    amuletBusy = false;
+
+    const amuletButton = searchID('amulet');
+
+    amuletButton.disabled = amuletsOwned <= 0;
+    amuletButton.classList.toggle('ready', !amuletButton.disabled);
+    amuletButton.textContent = '🛡️';
     resetRace3D();
 
-    searchID('answer').disabled = false;
+    // Prepare the race without starting gameplay
+    timer.stop();
+    searchID('answer').disabled = true;
     searchID('popup').hidden = true;
+    fireButton.disabled = true;
+    slowdownButton.disabled = true;
+    amuletButton.disabled = true;
+    
     say('');
+    render(0);
+    
+    // Wait for the countdown to finish
+    await showCountdown();
+    
+    // Start the race
+    racing = true;
+    raceStartTime = performance.now();
+    
+    searchID('answer').disabled = false;
+    fireButton.disabled = !fireBoostUnlocked;
+    slowdownButton.disabled = slowdownsOwned <= 0 || slowdownBusy;
+    amuletButton.disabled = amuletsOwned <= 0;
+    
     render(BASE_SPEED);
     newQuestion();
     timer.start();
@@ -300,6 +402,8 @@ function startRace() {
     requestAnimationFrame(frame);
 }
 
+
+const OPERATION_ORDER = ['addition', 'subtraction', 'multiplication', 'division'];
 
 async function saveRaceResults(results) {
     console.count('saveRaceResults called');
@@ -317,19 +421,28 @@ async function saveRaceResults(results) {
             throw new Error('No active login session.');
         }
 
-        // Get the operations selected by the player.
-        const operations = JSON.parse(
+        // Get the level the player raced on. Single-operation races count
+        // toward that operation's leaderboard; mixed races (e.g.
+        // "addition, division") are saved but skipped by the leaderboard.
+        const selected = JSON.parse(
             localStorage.getItem('operation') || '["addition"]'
         );
+        // Always save in the same order so a combo is spelled one way.
+        const operation = OPERATION_ORDER
+            .filter(op => selected.includes(op))
+            .join(', ') || 'addition';
+        const difficulty = localStorage.getItem('difficulty') || 'easy';
 
-        // Save the completed race to Supabase.
+        // Save the completed race to Supabase. A database trigger copies it
+        // into personal_bests if it beats the player's best time.
         const { error } = await db.from('race_results').insert({
             user_id: session.user.id,
             finish_time: results.finishTime,
             correct: results.correct,
             wrong: results.wrong,
             timeouts: results.timeouts,
-            operation: operations.join(', ')
+            operation,
+            difficulty
         });
 
         if (error) throw error;
@@ -348,6 +461,14 @@ function finishRace() {
     racing = false;
     deactivateFlame();
     searchID('slowdown').disabled = true;
+    // Reset Amulet button when the race ends
+    const amuletButton = searchID('amulet');
+
+    amuletArmed = false;
+    amuletBusy = false;
+    amuletButton.disabled = true;
+    amuletButton.classList.remove('ready');
+    amuletButton.textContent = '🛡️';
     searchID('slowdown').classList.remove('ready');
     stopMusic();
     timer.stop();
@@ -454,6 +575,20 @@ searchID('fire-boost').addEventListener('click', async () => {
     searchID('answer').focus();
 });
 
+// Amulet protection ability
+searchID('amulet').addEventListener('click', () => {
+    if (!racing || amuletsOwned <= 0 || amuletArmed || amuletBusy) return;
+
+    amuletArmed = true;
+
+    const amuletButton = searchID('amulet');
+    amuletButton.textContent = '🛡️';
+    amuletButton.classList.add('ready');
+
+    say('Amulet protection activated!', 'ok');
+    searchID('answer').focus();
+});
+
 // Slow Down ability
 searchID('slowdown').addEventListener('click', async () => {
     if (!racing || slowdownBusy || slowdownsOwned <= 0) return;
@@ -533,7 +668,7 @@ searchID('slowdown').addEventListener('click', async () => {
     searchID('answer').focus();
 });
 
-// Keyboard shortcuts: W = Fire Boost, S = Slow Down
+// Keyboard shortcuts: W = Fire Boost, S = Slow Down, Q = Amulet
 document.addEventListener('keydown', (e) => {
     if (!racing || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
 
@@ -544,6 +679,9 @@ document.addEventListener('keydown', (e) => {
     } else if (key === 's') {
         e.preventDefault();
         searchID('slowdown').click();
+    } else if (key === 'q') {
+        e.preventDefault();
+        searchID('amulet').click();
     }
 });
 
@@ -574,6 +712,23 @@ searchID('results').addEventListener('click', async () => {
     window.location.href = 'performance-screen.HTML';
 });
 
+// Record failed questions in Supabase
+async function recordQuestionFailure(question) {
+    if (TEST_MODE || isGuest() || !question) return;
+
+    try {
+        const { error } = await db.rpc('record_question_failure', {
+            p_num1: question.num1,
+            p_symbol: question.symbol,
+            p_num2: question.num2
+        });
+
+        if (error) throw error;
+
+    } catch (error) {
+        console.error('Could not record question failure:', error);
+    }
+}
 
 function newQuestion() {
     current = generateQuestion();
@@ -588,8 +743,9 @@ function newQuestion() {
 function onTimeUp() {
     if (!racing) return;
     unansweredQuestions++;
-    applyEffect(SLOW_SPEED);
-    say('', 'error');
+    recordQuestionFailure(current);
+    say('', 'error'); // clear first so the amulet message isn't wiped
+    applySlowdownOrUseAmulet();
     searchID('answer').value = '';
     searchID('answer').focus();
     announce('timer:expired');
@@ -655,9 +811,10 @@ searchID('answer-form').addEventListener('submit', (e) => {
     }
 
     else {
-        applyEffect(SLOW_SPEED);
-        say('', 'error');
+        say('', 'error'); // clear first so the amulet message isn't wiped
+        applySlowdownOrUseAmulet();
         wrongAnswers++;
+        recordQuestionFailure(current);
         announce('question:answered', { correct: false });
         searchID('answer').value = '';
         searchID('answer').focus();
@@ -674,6 +831,7 @@ if (REQUIRE_LOGIN) {//start if logged in
     // In TEST_MODE, fake owning 1 of each so both buttons are ready
     speedBoostsOwned = TEST_MODE ? 1 : (profile.speed_boosts ?? 0);
     slowdownsOwned   = TEST_MODE ? 1 : (profile.slowdowns ?? 0);
+    amuletsOwned     = TEST_MODE ? 1 : (profile.amulets ?? 0);
     equippedImages = await getEquippedImages(profile);
 }
 

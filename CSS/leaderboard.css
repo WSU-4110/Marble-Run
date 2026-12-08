@@ -1,0 +1,34 @@
+/* Leaderboard builds on progress.css; only the extras live here. */
+
+#operation-tabs .tab-btn {
+    font-size: 1rem;
+}
+
+.leaderboard {
+    min-height: 0;
+}
+
+.leaderboard td:nth-child(3) {
+    font-weight: 800;
+}
+
+/* Highlight the logged-in player's row */
+.leaderboard tr.me td {
+    background: #fde7bf;
+}
+
+.my-best {
+    margin-top: 20px;
+    text-align: center;
+    font-weight: 800;
+}
+
+@media (max-width: 650px) {
+    #operation-tabs {
+        flex-wrap: wrap;
+    }
+
+    #operation-tabs .tab-btn {
+        flex: 1 1 45%;
+    }
+}

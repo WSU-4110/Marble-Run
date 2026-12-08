@@ -52,6 +52,10 @@
         <button class="tab-btn" id="history-tab" type="button">
             Race History
         </button>
+
+        <button class="tab-btn" id="questions-tab" type="button">
+            Questions to Practice
+        </button>
     </div>
 
     <!-- Score graph -->
@@ -87,6 +91,30 @@
             <button id="prev-page" type="button">Previous</button>
             <span id="page-info">Page 1 of 1</span>
             <button id="next-page" type="button">Next</button>
+        </div>
+    </section>
+
+    <!-- Questions to practice -->
+    <section class="history" id="questions-section" hidden>
+        <h2>Questions to Practice</h2>
+        <p>Review questions you've struggled with during previous races.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Question</th>
+                    <th>Failed Attempts</th>
+                    <th>Correct Answer</th>
+                </tr>
+            </thead>
+
+            <tbody id="difficult-questions"></tbody>
+        </table>
+
+        <div class="pagination">
+            <button id="questions-prev-page" type="button">Previous</button>
+            <span id="questions-page-info">Page 1 of 1</span>
+            <button id="questions-next-page" type="button">Next</button>
         </div>
     </section>
 

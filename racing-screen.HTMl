@@ -18,6 +18,11 @@
     <!-- race3d.js draws the 3D scene into this canvas -->
     <canvas id="canvas"></canvas>
 
+    <!-- Countdown before the race starts -->
+    <div id="countdown-overlay" class="countdown-overlay" hidden>
+        <span id="countdown-text" aria-live="polite"></span>
+    </div>
+
     <a class="home-btn" href="start-screen.html">Home</a>
 
     <!-- Fire Speed Boost Button -->
@@ -43,6 +48,10 @@
     >
         ❄️
     </button>
+
+    <!-- Amulet Protection Button -->
+<button id="amulet" class="amulet-btn" type="button"
+    aria-label="Amulet Protection (Q)" title="Amulet Protection (Q)" disabled>🛡️</button>
 
     <main class="game">
         <form id="answer-form" novalidate>

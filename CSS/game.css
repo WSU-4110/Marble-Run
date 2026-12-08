@@ -300,3 +300,77 @@ body.loading .loading-screen {
     opacity: 1;
     box-shadow: 0 0 20px #4682b4;
 }
+
+.amulet-btn {
+    position: fixed;
+    right: 25px;
+    top: calc(50% + 180px);
+    transform: translateY(-50%);
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #D8B4FE, #A855F7);
+    border: 3px solid #14213d;
+    font-size: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    cursor: pointer;
+    transition: opacity 0.3s, box-shadow 0.3s;
+}
+
+.amulet-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.amulet-btn.ready {
+    opacity: 1;
+    box-shadow: 0 0 20px #A855F7;
+}
+/* Countdown overlay before the race starts */
+.countdown-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.countdown-overlay[hidden] {
+    display: none;
+}
+
+#countdown-text {
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(3rem, 12vw, 8rem);
+    font-weight: 600;
+    color: white;
+    text-align: center;
+    text-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+/* Countdown animation */
+@keyframes countdown-pop {
+    from {
+        transform: scale(0.6);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+#countdown-text.pop {
+    animation: countdown-pop 0.3s ease-out;
+}
+
+#countdown-text.go {
+    color: #90ff90;
+}
