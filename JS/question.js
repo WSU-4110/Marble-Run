@@ -2,10 +2,9 @@
 import { db } from './supabase.js';
 import { requireLogin, isGuest } from './auth.js';
 
-const TEMPLATE_QUESTION = { num1: 1, symbol: '+', num2: 2, failure_count: 1 };
 
 // Cached list; call loadRecommendedQuestions() once before the race starts.
-let difficultQuestions = [TEMPLATE_QUESTION];
+let difficultQuestions = [];
 
 export async function loadRecommendedQuestions(userId) {
     try {
@@ -37,7 +36,7 @@ function calculateAnswer({ num1, symbol, num2 }) {
 }
 
 
-export function generateQuestion(hardQuestions = [TEMPLATE_QUESTION]) {
+export function generateQuestion(hardQuestions = []) {
   
 
   let difficulty = localStorage.getItem('difficulty') || 'easy';

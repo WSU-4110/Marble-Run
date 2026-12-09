@@ -1,3 +1,5 @@
+import { isGuest } from './auth.js';
+
 const form = document.getElementById('level-form');
 
 form.addEventListener('submit', (event) => {
@@ -53,7 +55,11 @@ savedOperation.forEach((item) => {
 
 const recommendedButton = document.getElementById('recommended-btn');
 
-recommendedButton.addEventListener('click', () => {
-    localStorage.setItem('difficulty', 'recommended');
-    window.location.href = 'start-screen.HTML';
-});;
+if (isGuest()) {
+    recommendedButton.style.display = 'none';
+} else {
+    recommendedButton.addEventListener('click', () => {
+        localStorage.setItem('difficulty', 'recommended');
+        window.location.href = 'start-screen.HTML';
+    });
+}
