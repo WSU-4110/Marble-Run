@@ -1,14 +1,20 @@
 // Check whether a regular shop item is unlocked
 export function isItemUnlocked(item, profile) {
     return item.price === 0 ||
-        (profile.unlocked_items ?? []).includes(item.id);
+        (profile?.unlocked_items ?? []).includes(item.id);
 }
 
 // Filter and sort items in the selected category
 export function filterShopItems(items, profile, category,
     priceSort = 'default', itemStatus = 'all') {
 
-    let filtered = items.filter(item => item.category === category);
+        const validCategories = ['marble', 'landscape', 'track', 'skill'];
+
+        if (!validCategories.includes(category)) {
+            category = 'marble';
+        }
+        
+        let filtered = items.filter(item => item.category === category);
 
     // Skills are consumable, so ownership filters do not apply
     if (category !== 'skill') {

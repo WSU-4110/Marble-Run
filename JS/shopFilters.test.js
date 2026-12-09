@@ -30,12 +30,20 @@ describe('isItemUnlocked', () => {
     it('handles missing unlocked_items', () => {
         expect(isItemUnlocked(items[0], {})).toBe(false);
     });
+    it('handles a missing profile', () => {
+        expect(isItemUnlocked(items[0], null)).toBe(false);
+    });
 });
 
 describe('filterShopItems', () => {
     it('filters items by category', () => {
         const result = filterShopItems(items, profile, 'landscape');
         expect(result.map(item => item.id)).toEqual(['forest']);
+    });
+    it('defaults to marbles when the category is invalid', () => {
+        const result = filterShopItems(items, profile, undefined);
+        expect(result.map(item => item.id))
+            .toEqual(['pink', 'classic', 'ocean']);
     });
 
     it('preserves the default item order', () => {
@@ -53,6 +61,19 @@ describe('filterShopItems', () => {
         const result = filterShopItems(items, profile, 'marble', 'high');
         expect(result.map(item => item.price)).toEqual([300, 200, 0]);
     });
+    it('preserves the order of items with the same price', () => {
+        const samePriceItems = [
+            { id: 'pink', category: 'marble', price: 300 },
+            { id: 'pearl', category: 'marble', price: 300 }
+        ];
+    
+        const result = filterShopItems(
+            samePriceItems, profile, 'marble', 'low'
+        );
+    
+        expect(result.map(item => item.id))
+            .toEqual(['pink', 'pearl']);
+    });
 
     it('filters unlocked items', () => {
         const result = filterShopItems(
@@ -66,6 +87,19 @@ describe('filterShopItems', () => {
             items, profile, 'marble', 'default', 'locked'
         );
         expect(result.map(item => item.id)).toEqual(['ocean']);
+    });
+    it('sorts locked items from high to low', () => {
+        const moreItems = [
+            ...items,
+            { id: 'pearl', category: 'marble', price: 400 }
+        ];
+    
+        const result = filterShopItems(
+            moreItems, profile, 'marble', 'high', 'locked'
+        );
+    
+        expect(result.map(item => item.id))
+            .toEqual(['pearl', 'ocean']);
     });
 
     it('ignores ownership filters for skills', () => {
