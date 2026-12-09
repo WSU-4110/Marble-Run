@@ -70,6 +70,41 @@
         </div>
     </div>
 
+
+    <!-- Daily Login Reward Modal -->
+    <div class="modal" id="daily-reward-modal" hidden>
+        <div class="modal-panel daily-reward-panel" role="dialog"
+            aria-modal="true" aria-labelledby="daily-reward-title">
+
+            <header class="modal-header">
+                <h2 id="daily-reward-title">Daily Login Reward!</h2>
+            </header>
+
+            <p>Come back every day to earn more coins!</p>
+
+            <div class="daily-reward-content">
+                <div class="daily-reward-icon">🎁</div>
+                <h3 id="daily-reward-day">Day 1 Reward</h3>
+                <p class="daily-reward-coins">
+                    🪙 <span id="daily-reward-amount">10</span> Coins
+                </p>
+            </div>
+
+            <button class="start-btn" id="claim-daily-reward" type="button">
+                Claim Reward
+            </button>
+
+            <button class="start-btn" id="close-daily-reward" type="button" hidden>
+                Continue
+            </button>
+
+
+
+            <p id="daily-reward-message" aria-live="polite"></p>
+        </div>
+    </div>
+
+
     <script type="module" src="js/start.js"></script>
 </body>
 
