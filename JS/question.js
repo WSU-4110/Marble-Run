@@ -159,13 +159,13 @@ export function generateQuestion(hardQuestions = []) {
     if (chosenOperand === "addition") {
       AdditionQuestion.create();
     }
-    if (chosenOperand === "subtraction") {
+    else if (chosenOperand === "subtraction") {
       SubtractionQuestion.create();
     }
-    if (chosenOperand === "multiplication") {
+    else if (chosenOperand === "multiplication") {
       MultiplicationQuestion.create();
     }
-    if (chosenOperand === "division") {
+    else if (chosenOperand === "division") {
       DivisionQuestion.create();
     }
 
