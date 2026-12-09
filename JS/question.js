@@ -62,10 +62,8 @@ export function generateQuestion(hardQuestions = [TEMPLATE_QUESTION]) {
   let chosenOperand = 'addition';
 
   if (difficulty === 'easy') {
-    MIN = 0;
     MAX = 10;
 
-    MIN2 = 0;
     MAX2 = 10;
   }
 
@@ -74,7 +72,7 @@ export function generateQuestion(hardQuestions = [TEMPLATE_QUESTION]) {
     MAX = 100;
 
     MIN2 = 0;
-    MIN2 = 10;
+    MAX2 = 10;
   }
 
   else if (difficulty === 'hard') {
@@ -82,7 +80,7 @@ export function generateQuestion(hardQuestions = [TEMPLATE_QUESTION]) {
     MAX = 100;
     
     MIN2 = -10;
-    MIN2 = 10;
+    MAX2 = 10;
   }
 
   // Create question template
