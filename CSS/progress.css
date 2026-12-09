@@ -218,7 +218,7 @@ th {
     }
 }
 
-/* Remove buttons in the Questions to Practice table */
+/* Question removal buttons in the Questions to Practice table */
 .history td button {
     padding: 6px 14px;
     border: none;
