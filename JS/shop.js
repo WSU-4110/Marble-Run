@@ -3,6 +3,7 @@
 // purchase_item / equip_item database functions (see sql/shop.sql).
 import { db } from './supabase.js';
 import { requireLogin, isGuest } from './auth.js';
+import { filterShopItems } from './shopFilters.js';
 
 // Which profile column holds the equipped item for each category
 const EQUIP_COLUMN = {
@@ -20,6 +21,10 @@ const ui = {
     grid: document.getElementById('item-grid'),
     msg: document.getElementById('shop-msg'),
 
+    priceSort: document.getElementById('price-sort'),
+    itemStatus: document.getElementById('item-status'),
+    resetFilters: document.getElementById('reset-filters'),
+
     modal: document.getElementById('confirm-modal'),
     confirmPreview: document.getElementById('confirm-preview'),
     confirmText: document.getElementById('confirm-text'),
@@ -32,6 +37,9 @@ const state = {
     items: [],              // rows from shop_items
     profile: null,          // coins, unlocked_items, equipped_*
     category: 'marble',     // the open tab
+    priceSort: 'default',
+    itemStatus: 'all',
+    ready: false,
     pendingItem: null,      // item waiting for purchase confirmation
     busy: false,            // true while a request is in flight
 };
@@ -174,17 +182,34 @@ card.append(button);
 }
 
 function render() {
+    if (!state.ready) return;
+
     ui.coinCount.textContent = state.profile.coins ?? 0;
 
     ui.tabs.forEach((tab) => {
-        tab.setAttribute('aria-selected', String(tab.dataset.category === state.category));
+        tab.setAttribute('aria-selected',
+            String(tab.dataset.category === state.category));
     });
 
-    const items = state.items.filter((item) => item.category === state.category);
+    // Hide the item status filter on the Skills tab
+    ui.itemStatus.closest('.filter-group').style.display =
+        state.category === 'skill' ? 'none' : '';
+
+    const items = filterShopItems(
+        state.items,
+        state.profile,
+        state.category,
+        state.priceSort,
+        state.itemStatus
+    );
+
     ui.grid.replaceChildren(...items.map(makeCard));
 
     if (items.length === 0) {
-        ui.grid.innerHTML = '<p class="loading">Nothing here yet.</p>';
+        const message = document.createElement('p');
+        message.className = 'no-items';
+        message.textContent = 'No items match your filters.';
+        ui.grid.append(message);
     }
 }
 
@@ -279,6 +304,29 @@ async function equip(item) {
 
 
 // ---------- Events ----------
+// Update price sorting
+ui.priceSort.addEventListener('change', () => {
+    state.priceSort = ui.priceSort.value;
+    render();
+});
+
+// Update item status filtering
+ui.itemStatus.addEventListener('change', () => {
+    state.itemStatus = ui.itemStatus.value;
+    render();
+});
+
+// Reset both filters to their default values
+ui.resetFilters.addEventListener('click', () => {
+    state.priceSort = 'default';
+    state.itemStatus = 'all';
+
+    ui.priceSort.value = 'default';
+    ui.itemStatus.value = 'all';
+
+    render();
+});
+
 ui.tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
         state.category = tab.dataset.category;
@@ -329,6 +377,7 @@ async function loadShop() {
     }
 
     state.items = catalog.data;
+    state.ready = true;
     render();
 }
 
