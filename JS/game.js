@@ -1,6 +1,6 @@
 import { requireLogin, isGuest } from './auth.js';
 import { db } from './supabase.js';
-import { generateQuestion } from './question.js';
+import { generateQuestion, loadRecommendedQuestions } from './question.js';
 import {
     initRace3D,
     setRaceState,
@@ -62,6 +62,8 @@ let effect = null;
 let lastTime = null;
 let racing = false;
 let bots = [];
+
+let difficultQuestions = [];  // questions loaded from the server for "recommended" difficulty
 
 // Some stats that will be tracked
 let correctAnswers = 0;
@@ -314,6 +316,17 @@ async function showCountdown() {
 
 async function startRace() {
 
+    if (localStorage.getItem('difficulty') === 'recommended' && !isGuest()) {
+        const profile = await requireLogin();
+    if (!profile) throw new Error('Not logged in');
+    difficultQuestions = await loadRecommendedQuestions(profile.id);
+    if (difficultQuestions.length === 0) {
+        localStorage.setItem('difficulty', 'easy');
+    }
+    }
+    else {
+        difficultQuestions = [];
+    }
     raceVersion++;
 
     distance = 0;
@@ -734,7 +747,7 @@ async function recordQuestionFailure(question) {
 }
 
 function newQuestion() {
-    current = generateQuestion();
+    current = generateQuestion(difficultQuestions);
     searchID('q-num1').textContent = current.num1;
     searchID('q-symbol').textContent = current.symbol;
     searchID('q-num2').textContent = current.num2;

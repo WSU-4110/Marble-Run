@@ -370,11 +370,41 @@ h1 {
     border-color: rgba(255, 255, 255, 0.8);
 }
 
+/* Results page: compact button group */
+.button-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.button-row .level-btn,
+.button-row .start-btn {
+    margin: 0;
+    padding: 8px 10px;
+    font-size: 1rem;
+    line-height: 1.2;
+    border-radius: 12px;
+}
+
+.button-row .start-btn {
+    width: 100%;
+}
+
+.button-row .wide {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 420px) {
+    .button-row {
+        grid-template-columns: 1fr;
+    }
+}
 #restart-btn:hover {
     background: radial-gradient(circle, #FFFFFF 0%, #908EF7 100%);
     border-color: rgba(255, 255, 255, 0.8);
-}
 
+}
 
 /* ---- Daily Login Reward ---- */
 .daily-reward-panel {
@@ -436,6 +466,7 @@ h1 {
     font-weight: 600;
     margin-top: 12px;
 }
+
 #close-daily-reward {
     width: 100%;
     padding: 12px;

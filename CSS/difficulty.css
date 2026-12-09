@@ -47,7 +47,8 @@ body {
 .math-symbol.small.minus  { top: 30%; right: 22%; }
 
 h1,
-.start-btn {
+.start-btn,
+.level-btn {
     font-family: 'Fredoka', sans-serif;
 }
 
@@ -164,9 +165,8 @@ h1 {
     outline: 3px solid #908EF7;
     outline-offset: 2px;
 }
-
 /* ---- Unified Button Styling ---- */
-.start-btn, .top-btn {
+.start-btn, .level-btn, .top-btn {
     width: 100%;
     border: 1px solid rgba(255, 255, 255, 0.5);
     border-radius: 14px;
@@ -176,7 +176,7 @@ h1 {
     color: #2d1b69;
     font-family: 'Fredoka', sans-serif;
     cursor: pointer;
-    box-shadow: none; 
+    box-shadow: none;
     box-sizing: border-box;
     text-decoration: none;
     display: block;
@@ -186,16 +186,19 @@ h1 {
     font-size: 1.4rem;
 }
 
-.start-btn {
+.start-btn, .level-btn {
     margin-top: 12px;
 }
 
-/* Save Level Button Hover: #908EF7 */
 .start-btn:hover {
     background: radial-gradient(circle, #FFFFFF 0%, #D7B1F9 100%);
     border-color: rgba(255, 255, 255, 0.8);
 }
 
+.level-btn:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #ACE8FC 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
 /* Top Bar Overrides */
 .top-bar {
     position: absolute;

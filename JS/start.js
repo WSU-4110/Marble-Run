@@ -122,8 +122,6 @@ if (REQUIRE_LOGIN) {
 
 // ---- Daily Login Rewards ----
 
-const DAILY_REWARDS = [10, 20, 30, 40, 50, 75, 100];
-
 function getTodayDate() {
     return new Intl.DateTimeFormat('en-CA', {
         timeZone: 'America/Detroit'
@@ -154,46 +152,61 @@ async function checkDailyReward() {
     if (data) {
         if (data.last_claimed === today) return;
 
-        const yesterday = new Date(today + 'T12:00:00');
-        yesterday.setDate(yesterday.getDate() - 1);
-
-        const yesterdayDate = new Intl.DateTimeFormat('en-CA', {
-            timeZone: 'America/Detroit'
-        }).format(yesterday);
+        const yesterday = new Date(`${today}T00:00:00.000Z`);
+        yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+        const yesterdayDate = yesterday.toISOString().slice(0, 10);
 
         if (data.last_claimed === yesterdayDate) {
             nextDay = (data.reward_day % 7) + 1;
         }
     }
 
-    const reward = DAILY_REWARDS[nextDay - 1];
-
     ui.dailyRewardDay.textContent = `Day ${nextDay} Reward`;
-    ui.dailyRewardAmount.textContent = reward;
+    ui.dailyRewardAmount.textContent = '—';
     ui.dailyRewardModal.hidden = false;
 
     ui.claimDailyReward.addEventListener('click', async () => {
         ui.claimDailyReward.disabled = true;
         ui.dailyRewardMessage.textContent = 'Claiming reward...';
 
-        const { data: result, error: claimError } = await db.rpc(
-            'claim_daily_login_reward'
-        );
+        let claimSucceeded = false;
 
-        if (claimError) {
-            console.error('Daily reward claim failed:', claimError.message);
-            ui.dailyRewardMessage.textContent = claimError.message;
-            ui.claimDailyReward.disabled = false;
-            return;
+        try {
+            const { data: result, error: claimError } = await db
+                .rpc('claim_daily_login_reward')
+                .abortSignal(AbortSignal.timeout(10000));
+
+            if (claimError) {
+                throw claimError;
+            }
+
+            if (!result || !result.success) {
+                throw new Error('Could not confirm your reward claim.');
+            }
+
+            ui.dailyRewardDay.textContent = `Day ${result.reward_day} Reward`;
+            ui.dailyRewardAmount.textContent = result.reward;
+            ui.coinCount.textContent = result.coins;
+            ui.dailyRewardMessage.textContent =
+                `You received ${result.reward} coins!`;
+
+            ui.claimDailyReward.textContent = 'Claimed!';
+            ui.claimDailyReward.hidden = true;
+
+            claimSucceeded = true;
+
+        } catch (error) {
+            console.error('Daily reward claim failed:', error);
+            ui.dailyRewardMessage.textContent =
+                error.message || 'Something went wrong. Please try again.';
+
+        } finally {
+            if (!claimSucceeded) {
+                ui.claimDailyReward.disabled = false;
+            }
+
+            ui.closeDailyReward.hidden = false;
         }
-
-        ui.coinCount.textContent = result.coins;
-        ui.dailyRewardMessage.textContent =
-            `You received ${result.reward} coins!`;
-
-        ui.claimDailyReward.textContent = 'Claimed!';
-        ui.claimDailyReward.hidden = true;
-        ui.closeDailyReward.hidden = false; 
     });
 }
 ui.closeDailyReward.addEventListener('click', () => {
