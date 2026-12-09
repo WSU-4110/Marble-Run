@@ -30,23 +30,20 @@
     <main class="start">
         <p class="greeting" id="greeting"></p>
         <h1>Results</h1>
-        <p class="lead">-------------</p>
+        <p class="lead" id="lead">Race Complete</p>
 
-        <section class="rules" aria-labelledby="rules-title">
-            <ul>
-                <li id="place">Placed in:</li>
-                <li id="score">Score:</li>
-                <li id="correct">Correct Answers:</li>
-                <li id="wrong">Wrong Answers:</li>
-                <li id="unanswered">Unanswered Questions:</li>
-                <li id="coins">Coins Earned:</li>
-            </ul>
-        </section>
+        <section class="results-list" aria-labelledby="rules-title">
+    <div class="result-item" id="place">Placed in: <span class="value">--</span></div>
+    <div class="result-item" id="score">Score: <span class="value">--</span>%</div>
+    <div class="result-item" id="correct">Correct answers: <span class="value">--</span></div>
+    <div class="result-item" id="wrong">Wrong answers: <span class="value">--</span></div>
+    <div class="result-item" id="unanswered">Unanswered questions: <span class="value">--</span></div>
+    <div class="result-item" id="coins">Coins earned: <span class="value">--</span></div>
+</section>
 
-        <div class="button-row">
-    <a class="level-btn" href="start-screen.HTML">Go Home</a>
-    <button class="start-btn" id="restart-btn" type="button">Race Again</button>
-</div>
+        <!-- Changed Go Home to a button and gave it the same class as Race Again -->
+        <button class="start-btn" id="home-btn" type="button" onclick="window.location.href='start-screen.HTML'">Home</button>
+        <button class="start-btn" id="restart-btn" type="button">Race Again</button>
     </main>
 
     <script type="module" src="js/results.js"></script>
