@@ -1,0 +1,224 @@
+/* difficulty.css */
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    font-family: 'Nunito', sans-serif;
+    color: #2d1b69;
+    /* Matching start-screen background */
+    background: linear-gradient(to top right, #737EF6 0%, #D4AFF5 100%);
+    overflow-y: auto;
+    position: relative;
+    padding: 40px 0;
+}
+
+/* ---- Decorative arithmetic symbols ---- */
+.math-symbol {
+    position: fixed;
+    z-index: 0;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.12) 60%, transparent 72%);
+    box-shadow:
+        0 0 60px rgba(255, 255, 255, 0.35),
+        inset 0 0 40px rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    user-select: none;
+    pointer-events: none;
+    color: rgba(255, 255, 255, 0.55);
+    text-shadow: 0 2px 24px rgba(120, 80, 220, 0.25);
+}
+
+.math-symbol.plus    { top: 8%;  left: 6%;  width: 220px; height: 220px; font-size: 8rem;  color: rgba(255, 255, 255, 0.55); }
+.math-symbol.minus   { top: 12%; right: 7%; width: 260px; height: 260px; font-size: 10rem; color: rgba(255, 220, 240, 0.65); }
+.math-symbol.times   { bottom: 6%; left: 8%; width: 300px; height: 300px; font-size: 10rem; color: rgba(220, 210, 255, 0.6); }
+.math-symbol.divide  { bottom: 10%; right: 6%; width: 200px; height: 200px; font-size: 8rem;  color: rgba(255, 235, 210, 0.6); }
+
+.math-symbol.small { width: 110px; height: 110px; font-size: 3.5rem; opacity: 0.8; }
+.math-symbol.small.plus   { top: 42%; left: 3%; }
+.math-symbol.small.times  { top: 55%; right: 3%; }
+.math-symbol.small.divide { top: 78%; left: 16%; }
+.math-symbol.small.minus  { top: 30%; right: 22%; }
+
+h1,
+.start-btn {
+    font-family: 'Fredoka', sans-serif;
+}
+
+/* ---- Frosted glass card ---- */
+.start {
+    position: relative;
+    z-index: 2;
+    width: min(560px, 90%);
+    padding: 32px;
+    background: rgba(255, 255, 255, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 28px;
+    text-align: center;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow:
+        0 18px 50px rgba(80, 50, 160, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+h1 {
+    margin: 0;
+    font-size: 2.6rem;
+    color: #2d1b69;
+    text-shadow: 0 2px 12px rgba(255, 255, 255, 0.5);
+}
+
+.lead {
+    color: #5a4a9e;
+    font-weight: 600;
+    margin-bottom: 24px;
+}
+
+/* ---- Form Sections ---- */
+.level-section {
+    margin-bottom: 24px;
+    text-align: left;
+}
+
+.level-section h2 {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.3rem;
+    margin-top: 0;
+    margin-bottom: 8px;
+    color: #2d1b69;
+    text-align: center;
+}
+
+.hint {
+    text-align: center;
+    margin: 0 0 16px;
+    font-size: 0.85rem;
+    color: #4c3a99;
+    font-weight: 600;
+}
+
+/* ---- Custom Option Cards ---- */
+.options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.option-card {
+    position: relative;
+    display: block;
+    cursor: pointer;
+    margin: 0;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.option-card input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.option-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 10px;
+    background: rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+    height: 100%;
+    text-align: center;
+}
+
+/* Hover State for Options: #D7B1F9 */
+.option-card:hover .option-title {
+    background: radial-gradient(circle, #FFFFFF 0%, #E69AB7 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+/* Checked State for Options: #908EF7 */
+.option-card input:checked ~ .option-title {
+    background: radial-gradient(circle, #FFFFFF 0%, #908EF7 100%);
+    border-color: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 12px rgba(80, 50, 160, 0.15);
+    font-weight: 800;
+}
+
+/* Focus state for keyboard navigation */
+.option-card input:focus-visible ~ .option-title {
+    outline: 3px solid #908EF7;
+    outline-offset: 2px;
+}
+
+/* ---- Unified Button Styling ---- */
+.start-btn, .top-btn {
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #2d1b69;
+    font-family: 'Fredoka', sans-serif;
+    cursor: pointer;
+    box-shadow: none; 
+    box-sizing: border-box;
+    text-decoration: none;
+    display: block;
+    text-align: center;
+    transition: background 0.2s ease;
+    padding: 16px;
+    font-size: 1.4rem;
+}
+
+.start-btn {
+    margin-top: 12px;
+}
+
+/* Save Level Button Hover: #908EF7 */
+.start-btn:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #D7B1F9 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+/* Top Bar Overrides */
+.top-bar {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 10;
+}
+
+.top-btn {
+    width: auto;
+    padding: 10px 20px;
+    font-size: 1.1rem;
+    border-radius: 12px;
+}
+
+/* Undo Button Hover: #ACE8FC */
+.top-btn:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #ACE8FC 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+@media (max-width: 480px) {
+    .math-symbol.small {
+        display: none;
+    }
+}

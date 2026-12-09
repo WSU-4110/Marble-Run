@@ -9,11 +9,22 @@
         rel="stylesheet">
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/start.css">
+    <link rel="stylesheet" href="css/results.css">
 </head>
 
 <body>
+    <!-- Decorative arithmetic symbols -->
+    <div class="math-symbol plus" aria-hidden="true">+</div>
+    <div class="math-symbol minus" aria-hidden="true">−</div>
+    <div class="math-symbol times" aria-hidden="true">×</div>
+    <div class="math-symbol divide" aria-hidden="true">÷</div>
+    <div class="math-symbol small plus" aria-hidden="true">+</div>
+    <div class="math-symbol small times" aria-hidden="true">×</div>
+    <div class="math-symbol small divide" aria-hidden="true">÷</div>
+    <div class="math-symbol small minus" aria-hidden="true">−</div>
+
     <nav class="top-bar" aria-label="Coins">
-    <div class="coins">🪙 <span id="coin-count">0</span></div>
+        <div class="coins">🪙 <span id="coin-count">0</span></div>
     </nav>
 
     <main class="start">
@@ -37,7 +48,6 @@
     <button class="start-btn" id="restart-btn" type="button">Race Again</button>
 </div>
     </main>
-
 
     <script type="module" src="js/results.js"></script>
 </body>

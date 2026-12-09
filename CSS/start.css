@@ -1,61 +1,186 @@
+/* start.css */
 body {
     margin: 0;
     min-height: 100vh;
     display: grid;
     place-items: center;
     font-family: 'Nunito', sans-serif;
-    color: #14213d;
-    background: #14213d;
+    color: #2d1b69;
+    /* Bottom-left #737EF6 → top-right #D4AFF5, matching frosted-glass.png */
+    background: linear-gradient(to top right, #737EF6 0%, #D4AFF5 100%);
+    overflow: hidden;
+    position: relative;
 }
+
+/* ---- Decorative arithmetic symbols (replacing the colored circles) ---- */
+.math-symbol {
+    position: fixed;
+    z-index: 0;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.12) 60%, transparent 72%);
+    box-shadow:
+        0 0 60px rgba(255, 255, 255, 0.35),
+        inset 0 0 40px rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    user-select: none;
+    pointer-events: none;
+    color: rgba(255, 255, 255, 0.55);
+    text-shadow: 0 2px 24px rgba(120, 80, 220, 0.25);
+}
+
+.math-symbol.plus    { top: 8%;  left: 6%;  width: 220px; height: 220px; font-size: 8rem;  color: rgba(255, 255, 255, 0.55); }
+.math-symbol.minus   { top: 12%; right: 7%; width: 260px; height: 260px; font-size: 10rem; color: rgba(255, 220, 240, 0.65); }
+.math-symbol.times   { bottom: 6%; left: 8%; width: 300px; height: 300px; font-size: 10rem; color: rgba(220, 210, 255, 0.6); }
+.math-symbol.divide  { bottom: 10%; right: 6%; width: 200px; height: 200px; font-size: 8rem;  color: rgba(255, 235, 210, 0.6); }
+
+/* Smaller accent symbols */
+.math-symbol.small { width: 110px; height: 110px; font-size: 3.5rem; opacity: 0.8; }
+.math-symbol.small.plus   { top: 42%; left: 3%; }
+.math-symbol.small.times  { top: 55%; right: 3%; }
+.math-symbol.small.divide { top: 78%; left: 16%; }
+.math-symbol.small.minus  { top: 30%; right: 22%; }
 
 h1,
 .start-btn {
     font-family: 'Fredoka', sans-serif;
 }
 
+/* ---- Frosted glass card ---- */
 .start {
+    position: relative;
+    z-index: 2;
     width: min(480px, 90%);
     padding: 32px;
-    background: #e5f0ff;
-    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 28px;
     text-align: center;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow:
+        0 18px 50px rgba(80, 50, 160, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .greeting {
     min-height: 1.4em;
     margin: 0;
     font-weight: 600;
+    color: #4c3a99;
 }
 
 h1 {
     margin: 0;
     font-size: 2.6rem;
+    color: #2d1b69;
+    text-shadow: 0 2px 12px rgba(255, 255, 255, 0.5);
 }
 
 .lead {
-    color: #3d5a80;
+    color: #5a4a9e;
 }
 
-.rules {
-    margin-bottom: 24px;
-    padding: 16px 20px;
-    background: #fff;
-    border-radius: 16px;
-    text-align: left;
-}
-
-.start-btn {
+/* ---- Unified Button Styling ---- */
+.start-btn,
+.level-btn,
+.instruction-btn,
+.top-btn,
+.shop-btn {
     width: 100%;
-    padding: 16px;
-    border: 0;
+    border: 1px solid rgba(255, 255, 255, 0.5);
     border-radius: 14px;
-    background: #fca311;
-    font-size: 1.4rem;
+    background: rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #2d1b69;
+    font-family: 'Fredoka', sans-serif;
     cursor: pointer;
+    box-shadow: none; 
+    box-sizing: border-box;
+    text-decoration: none;
+    display: block;
+    text-align: center;
+    transition: background 0.2s ease;
 }
 
-.start-btn:hover {
-    background: #e5940f;
+/* Apply the smaller, uniform sizing to all middle buttons */
+.level-btn,
+.instruction-btn,
+.small-btn {
+    padding: 12px;
+    font-size: 1.2rem;
+}
+
+/* Ensure the main Start Race button matches the others exactly */
+#start-btn {
+    padding: 12px;
+    font-size: 1.2rem;
+}
+
+/* Specific hover colors for each middle button, all with a white center */
+#start-btn:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #ACE8FC 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.level-btn:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #908EF7 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+#progress-btn:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #E69AB7 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+#leaderboard-btn:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #D7B1F9 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.instruction-btn:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #ACE8FC 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+/* Top buttons cycling through the four hover colors */
+#settings-btn:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #ACE8FC 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+#logout-btn:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #908EF7 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.shop-btn:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #D7B1F9 100%);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+/* Specific overrides for top bar and shop buttons to keep them compact */
+.top-btn,
+.shop-btn {
+    width: auto;
+    padding: 8px 14px;
+    font-size: 1rem;
+    border-radius: 12px;
+}
+
+.shop-btn {
+    padding: 10px 20px;
+    font-size: 1.1rem;
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 10;
 }
 
 .top-bar {
@@ -64,30 +189,40 @@ h1 {
     right: 20px;
     display: flex;
     gap: 8px;
+    z-index: 10;
 }
 
-.top-btn {
-    padding: 8px 14px;
-    border: 0;
-    border-radius: 12px;
-    background: #e5f0ff;
-    color: #14213d;
-    font-family: 'Fredoka', sans-serif;
-    font-size: 1rem;
-    cursor: pointer;
+/* Layout adjustments for the middle buttons */
+.level-btn {
+    margin-top: 12px;
+    margin-bottom: 12px;
 }
 
-.top-btn:hover {
-    background: #fca311;
+.secondary-btns {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 12px;
 }
 
+.full-width-btn {
+    margin-top: 12px;
+}
+
+.instruction-btn {
+    margin-top: 12px;
+}
+
+/* ---- Modal ---- */
 .modal {
     position: fixed;
     inset: 0;
-    z-index:20;
+    z-index: 20;
     display: grid;
     place-items: center;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(45, 27, 105, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
 }
 
 .modal[hidden] {
@@ -97,8 +232,13 @@ h1 {
 .modal-panel {
     width: min(420px, 90%);
     padding: 24px;
-    background: #e5f0ff;
+    background: rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.55);
     border-radius: 24px;
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    color: #2d1b69;
+    box-shadow: 0 18px 50px rgba(80, 50, 160, 0.3);
 }
 
 .modal-header {
@@ -107,7 +247,6 @@ h1 {
     align-items: center;
 }
 
-/* base.css makes h2 huge, so shrink it inside the panel */
 .modal-panel h2 {
     font-size: 1.8rem;
 }
@@ -122,8 +261,8 @@ h1 {
     height: 36px;
     border: 0;
     border-radius: 50%;
-    background: #fff;
-    color: #14213d;
+    background: rgba(255, 255, 255, 0.6);
+    color: #2d1b69;
     font-size: 1.4rem;
     line-height: 1;
     cursor: pointer;
@@ -133,7 +272,6 @@ h1 {
     background: #fca311;
 }
 
-/* base.css gives every input width:100%, a border and padding, which breaks sliders and checkboxes */
 .modal-panel input[type="range"] {
     padding: 0;
     border: 0;
@@ -150,97 +288,86 @@ h1 {
 .toggle input {
     width: auto;
 }
-.shop-btn {
-    position: fixed;
-    top: 20px;
-    left: 20px;
-    padding: 10px 20px;
-    background: #e5f0ff;
-    color: #14213d;
-    border-radius: 12px;
-    font-family: 'Fredoka', sans-serif;
-    font-size: 1.1rem;
-    text-decoration: none;
-    cursor: pointer;
-    z-index: 10;
-}
 
 .coins {
     position: fixed;
     top: 19px;
     right: 215px;
     padding: 8px 14px;
-    background: #fff;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-radius: 999px;
     font-family: 'Fredoka', sans-serif;
     font-weight: 600;
-}
-.shop-btn:hover {
-    background: #fca311;
-}
-.level-btn {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 14px;
-    margin-top: 12px;
-    margin-bottom: 12px;
-    border-radius: 14px;
-    background: #fca311;
-    color: #000000;
-    font-family: 'Fredoka', sans-serif;
-    font-size: 1.2rem;
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.level-btn:hover {
-    background: #e5940f;
-}
-
-.level-section h2 {
-    font-family: 'Fredoka', sans-serif;
-    font-size: 1.3rem;
-    margin-bottom: 12px;
-}
-/* Progress + Leaderboard sit side by side under Start Race */
-.secondary-btns {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-top: 12px;
-}
-
-.small-btn {
-    padding: 10px;
-    font-size: 1.1rem;
+    color: #2d1b69;
+    z-index: 10;
 }
 
 @media (max-width: 420px) {
-    .secondary-btns {
-        grid-template-columns: 1fr;
+    .math-symbol.small {
+        display: none;
     }
 }
 
-.instruction-btn {
-    display: block;
-    margin-top: 12px;
-    padding: 10px;
-    width: 100%;
-    box-sizing: border-box;
-    border-radius: 14px;
-    background: #fca311;
-    color: #000000;
-    font-family: 'Fredoka', sans-serif;
-    font-size: 1.1rem;
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
+/* ---- Results List Styling ---- */
+.results-list {
+    margin: 24px 0;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: left;
 }
 
-.instruction-btn:hover {
-    background: #e5940f;
+.result-item {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #4c3a99;
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.result-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+    font-weight: 800;
+    color: #2d1b69;
+    font-size: 1.2rem;
+}
+
+/* Ensure both buttons are identically styled */
+#home-btn,
+#restart-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #2d1b69;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.4rem;
+    cursor: pointer;
+    box-shadow: none; 
+    box-sizing: border-box;
+    display: block;
+    text-align: center;
+    transition: background 0.2s ease;
+}
+
+/* Hover effects */
+#home-btn:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #ACE8FC 100%);
+    border-color: rgba(255, 255, 255, 0.8);
 }
 
 /* Results page: compact button group */
@@ -272,4 +399,7 @@ h1 {
     .button-row {
         grid-template-columns: 1fr;
     }
+#restart-btn:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #908EF7 100%);
+    border-color: rgba(255, 255, 255, 0.8);
 }

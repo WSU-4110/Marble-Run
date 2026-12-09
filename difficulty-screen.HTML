@@ -1,18 +1,3 @@
-<!--<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Math Marble Race - Difficulty</title>
-</head>
-<body>
-    <main>
-        <header class="intro">
-            <h1>Math Marble Race - Difficulty Screen</h1>
-        </header>
-    </main>
-</body>
-</html> -->
 <!DOCTYPE html>
 <html lang="en">
 
@@ -25,13 +10,24 @@
         rel="stylesheet">
 
     <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/start.css">
+    <link rel="stylesheet" href="css/difficulty.css">
 </head>
 
 <body>
+    <!-- Decorative arithmetic symbols -->
+    <div class="math-symbol plus" aria-hidden="true">+</div>
+    <div class="math-symbol minus" aria-hidden="true">−</div>
+    <div class="math-symbol times" aria-hidden="true">×</div>
+    <div class="math-symbol divide" aria-hidden="true">÷</div>
+    <div class="math-symbol small plus" aria-hidden="true">+</div>
+    <div class="math-symbol small times" aria-hidden="true">×</div>
+    <div class="math-symbol small divide" aria-hidden="true">÷</div>
+    <div class="math-symbol small minus" aria-hidden="true">−</div>
+
     <nav class="top-bar" aria-label="Back button">
-    <button class="top-btn" id="back-btn" type="button" onclick="window.location.href='start-screen.html'">Undo Changes & Return</button>
+        <a class="top-btn" href="start-screen.html">Back</a>
     </nav>
+
     <main class="start">
         <h1>Choose Your Level</h1>
         <p class="lead">Customize your math race!</p>
@@ -40,45 +36,49 @@
             <section class="level-section">
                 <h2>1. Choose Difficulty</h2>
 
-                <label>
-                    <input type="radio" name="difficulty" value="easy" checked>
-                    Easy
-                </label>
+                <div class="options-grid">
+                    <label class="option-card">
+                        <input type="radio" name="difficulty" value="easy" checked>
+                        <span class="option-title">Easy</span>
+                    </label>
 
-                <label>
-                    <input type="radio" name="difficulty" value="medium">
-                    Medium
-                </label>
+                    <label class="option-card">
+                        <input type="radio" name="difficulty" value="medium">
+                        <span class="option-title">Medium</span>
+                    </label>
 
-                <label>
-                    <input type="radio" name="difficulty" value="hard">
-                    Hard
-                </label>
+                    <label class="option-card">
+                        <input type="radio" name="difficulty" value="hard">
+                        <span class="option-title">Hard</span>
+                    </label>
+                </div>
             </section>
 
             <section class="level-section">
                 <h2>2. Choose Arithmetic</h2>
-                <p class="hint">Pick one operation to compete on the leaderboard. Races with more than one don't count toward it.</p>
+                <p class="hint">Pick one or more operations.</p>
 
-                <label>
-                    <input type="checkbox" name="operation" value="addition" checked>
-                    Addition (+)
-                </label>
+                <div class="options-grid">
+                    <label class="option-card">
+                        <input type="checkbox" name="operation" value="addition" checked>
+                        <span class="option-title">Addition (+)</span>
+                    </label>
 
-                <label>
-                    <input type="checkbox" name="operation" value="subtraction">
-                    Subtraction (-)
-                </label>
+                    <label class="option-card">
+                        <input type="checkbox" name="operation" value="subtraction">
+                        <span class="option-title">Subtraction (−)</span>
+                    </label>
 
-                <label>
-                    <input type="checkbox" name="operation" value="multiplication">
-                    Multiplication (×)
-                </label>
+                    <label class="option-card">
+                        <input type="checkbox" name="operation" value="multiplication">
+                        <span class="option-title">Multiplication (×)</span>
+                    </label>
 
-                <label>
-                    <input type="checkbox" name="operation" value="division">
-                    Division (÷)
-                </label>
+                    <label class="option-card">
+                        <input type="checkbox" name="operation" value="division">
+                        <span class="option-title">Division (÷)</span>
+                    </label>
+                </div>
             </section>
 
             <button class="level-btn" id="recommended-btn" type="button">Pick questions for me</button>

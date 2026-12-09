@@ -19,6 +19,7 @@ import {
     IceCrystalFreezeStrategy,
     FrostParticleFreezeStrategy,
     activateAmulet,
+    activateConfetti,
 } from './race3d.js';
 import { QuestionTimer } from './questionTimer.js';
 import { BotFactory } from './bot.js';
@@ -41,6 +42,7 @@ const BASE_SPEED = 3;
 const BOOST_SPEED = 5;
 const SLOW_SPEED = 1;
 const EFFECT_MS = 1000;
+const FINISH_REDIRECT_DELAY_MS = 2500; // pause after the finish line before leaving
 
 //speed boost
 const FIRE_BOOST_SPEED = 5;
@@ -473,42 +475,48 @@ async function saveRaceResults(results) {
 function finishRace() {
     racing = false;
     deactivateFlame();
-    searchID('slowdown').disabled = true;
-    // Reset Amulet button when the race ends
+
+    // Disable and reset the ability buttons
+    const slowdownButton = searchID('slowdown');
     const amuletButton = searchID('amulet');
+
+    slowdownButton.disabled = true;
+    slowdownButton.classList.remove('ready');
 
     amuletArmed = false;
     amuletBusy = false;
     amuletButton.disabled = true;
     amuletButton.classList.remove('ready');
     amuletButton.textContent = '🛡️';
-    searchID('slowdown').classList.remove('ready');
+
     stopMusic();
     timer.stop();
-    totalTime = Number(
-    ((performance.now() - raceStartTime) / 1000).toFixed(2)
-    );
-    searchID('answer').disabled = true;
-    say('');
-    searchID('popup').hidden = false;
-    searchID('restart').focus();
-    localStorage.setItem("correctAnswers", correctAnswers);
-    localStorage.setItem("wrongAnswers", wrongAnswers);
 
-    localStorage.setItem("unansweredQuestions", unansweredQuestions);
+    totalTime = Number(
+        ((performance.now() - raceStartTime) / 1000).toFixed(2)
+    );
+
+    searchID('answer').disabled = true;
+    // Hide the question timer and the answer box once the line is crossed
+    searchID('answer-form').style.display = 'none';
+    const timerBar = searchID('timer-bar');
+    (timerBar.parentElement ?? timerBar).style.display = 'none';
+    say('');
+
+    // The popup (restart / results buttons) is no longer shown.
+
+    localStorage.setItem('correctAnswers', correctAnswers);
+    localStorage.setItem('wrongAnswers', wrongAnswers);
+    localStorage.setItem('unansweredQuestions', unansweredQuestions);
 
     const totalQuestions = correctAnswers + wrongAnswers + unansweredQuestions;
-
     const score = totalQuestions > 0
         ? Math.round((correctAnswers / totalQuestions) * 100)
         : 0;
+    localStorage.setItem('raceScore', score);
 
-    localStorage.setItem("raceScore", score);
-
-    // !! This should be set to whatever place the player marble ends up in, but for now it will default to 1st. !!
     endingPlace = 1 + bots.filter(bot => bot.finished).length;
-
-    localStorage.setItem("resultsPlace", endingPlace);
+    localStorage.setItem('resultsPlace', endingPlace);
 
     lastRaceResults = {
         finishTime: totalTime,
@@ -518,13 +526,34 @@ function finishRace() {
     };
 
     raceSavePromise = saveRaceResults(lastRaceResults);
+    activateConfetti();
     announce('race:finished', { meters: distance });
+
+    goToPerformanceScreen();
 }
 
-searchID('restart').addEventListener('click', () => {
-    announce('race:restart');
-    startRace();
-});
+// Wait for the save to finish AND for the delay to pass (they run in
+// parallel), then go to the performance screen.
+async function goToPerformanceScreen() {
+    const delay = new Promise(resolve =>
+        setTimeout(resolve, FINISH_REDIRECT_DELAY_MS)
+    );
+
+    let saved = await raceSavePromise;
+
+    // If the first save failed, try once more.
+    if (!saved && lastRaceResults) {
+        raceSavePromise = saveRaceResults(lastRaceResults);
+        saved = await raceSavePromise;
+    }
+
+    if (!saved) {
+        console.error('Race results could not be saved before leaving the race.');
+    }
+
+    await delay;
+    window.location.href = 'performance-screen.HTML';
+}
 
 
 searchID('fire-boost').addEventListener('click', async () => {
@@ -698,32 +727,6 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-searchID('results').addEventListener('click', async () => {
-    const resultsButton = searchID('results');
-
-    resultsButton.disabled = true;
-    resultsButton.textContent = 'Saving...';
-
-    let saved = raceSavePromise
-        ? await raceSavePromise
-        : false;
-
-    // If the first save failed, try again.
-    if (!saved && lastRaceResults) {
-        raceSavePromise = saveRaceResults(lastRaceResults);
-        saved = await raceSavePromise;
-    }
-
-    if (!saved) {
-        alert('Could not save your race results. Please check your connection and try again.');
-
-        resultsButton.disabled = false;
-        resultsButton.textContent = 'Results';
-        return;
-    }
-
-    window.location.href = 'performance-screen.HTML';
-});
 
 // Record failed questions in Supabase
 async function recordQuestionFailure(question) {
