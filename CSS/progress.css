@@ -293,3 +293,25 @@ td {
         padding: 16px;
     }
 }
+
+/* Question removal buttons in the Questions to Practice table */
+.history td button {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 10px;
+    background: #fca311;
+    color: #14213d;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.history td button:hover {
+    background: #e59400;
+}
+
+.history td button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
