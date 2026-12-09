@@ -2,6 +2,7 @@ import { requireLogin, logout, isGuest} from './auth.js';
 import { getSettings, saveSettings } from './settings.js';
 
 import { applyMusicSettings } from './music.js';
+import { db } from './supabase.js';
 
 const REQUIRE_LOGIN = true;
 const GAME_PAGE = 'racing-screen.html';
@@ -23,6 +24,12 @@ const ui = {
     musicValue: document.getElementById('music-value'),
     sfxVolume: document.getElementById('sfx-volume'),
     sfxValue: document.getElementById('sfx-value'),
+    dailyRewardModal: document.getElementById('daily-reward-modal'),
+    dailyRewardDay: document.getElementById('daily-reward-day'),
+    dailyRewardAmount: document.getElementById('daily-reward-amount'),
+    claimDailyReward: document.getElementById('claim-daily-reward'),
+    dailyRewardMessage: document.getElementById('daily-reward-message'),
+    closeDailyReward: document.getElementById('close-daily-reward'),
 };
 
 const settings = getSettings();
@@ -111,3 +118,98 @@ if (REQUIRE_LOGIN) {
         ui.coinCount.textContent = profile.coins ?? 0;
     }
 }
+
+
+// ---- Daily Login Rewards ----
+
+function getTodayDate() {
+    return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Detroit'
+    }).format(new Date());
+}
+
+async function checkDailyReward() {
+    if (isGuest()) return;
+
+    const profile = await requireLogin();
+    if (!profile) return;
+
+    const today = getTodayDate();
+
+    const { data, error } = await db
+        .from('daily_login_rewards')
+        .select('last_claimed, reward_day')
+        .eq('user_id', profile.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error('Could not check daily reward:', error.message);
+        return;
+    }
+
+    let nextDay = 1;
+
+    if (data) {
+        if (data.last_claimed === today) return;
+
+        const yesterday = new Date(`${today}T00:00:00.000Z`);
+        yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+        const yesterdayDate = yesterday.toISOString().slice(0, 10);
+
+        if (data.last_claimed === yesterdayDate) {
+            nextDay = (data.reward_day % 7) + 1;
+        }
+    }
+
+    ui.dailyRewardDay.textContent = `Day ${nextDay} Reward`;
+    ui.dailyRewardAmount.textContent = '—';
+    ui.dailyRewardModal.hidden = false;
+
+    ui.claimDailyReward.addEventListener('click', async () => {
+        ui.claimDailyReward.disabled = true;
+        ui.dailyRewardMessage.textContent = 'Claiming reward...';
+
+        let claimSucceeded = false;
+
+        try {
+            const { data: result, error: claimError } = await db
+                .rpc('claim_daily_login_reward')
+                .abortSignal(AbortSignal.timeout(10000));
+
+            if (claimError) {
+                throw claimError;
+            }
+
+            if (!result || !result.success) {
+                throw new Error('Could not confirm your reward claim.');
+            }
+
+            ui.dailyRewardDay.textContent = `Day ${result.reward_day} Reward`;
+            ui.dailyRewardAmount.textContent = result.reward;
+            ui.coinCount.textContent = result.coins;
+            ui.dailyRewardMessage.textContent =
+                `You received ${result.reward} coins!`;
+
+            ui.claimDailyReward.textContent = 'Claimed!';
+            ui.claimDailyReward.hidden = true;
+
+            claimSucceeded = true;
+
+        } catch (error) {
+            console.error('Daily reward claim failed:', error);
+            ui.dailyRewardMessage.textContent =
+                error.message || 'Something went wrong. Please try again.';
+
+        } finally {
+            if (!claimSucceeded) {
+                ui.claimDailyReward.disabled = false;
+            }
+
+            ui.closeDailyReward.hidden = false;
+        }
+    });
+}
+ui.closeDailyReward.addEventListener('click', () => {
+    ui.dailyRewardModal.hidden = true;
+});
+checkDailyReward();
