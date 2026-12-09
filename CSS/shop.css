@@ -186,6 +186,90 @@ body {
     width: auto;
 }
 
+/* Shop filters */
+.shop-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin: 16px 0;
+    padding: 14px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 18px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 150px;
+    gap: 6px;
+}
+
+.filter-group label {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1rem;
+    color: #2d1b69;
+}
+
+.filter-group select,
+.reset-filters {
+    padding: 10px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.45);
+    color: #2d1b69;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background 0.2s ease;
+}
+
+.filter-group select:hover {
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.reset-filters {
+    font-family: 'Fredoka', sans-serif;
+}
+
+.reset-filters:hover {
+    background: radial-gradient(circle, #FFFFFF 0%, #E69AB7 100%);
+}
+
+.filter-group select:focus-visible,
+.reset-filters:focus-visible {
+    outline: 2px solid #4c3a99;
+    outline-offset: 2px;
+}
+
+/* Message when no items match the filters */
+.no-items {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 24px;
+    font-weight: 600;
+    color: #2d1b69;
+}
+
+/* Adjust filters for smaller screens */
+@media (max-width: 600px) {
+    .shop-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-group {
+        flex: none;
+    }
+
+    .reset-filters {
+        width: 100%;
+    }
+}
+
 .msg {
     min-height: 1.5em;
     font-weight: 600;
