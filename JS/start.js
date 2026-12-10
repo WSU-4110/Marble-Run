@@ -1,5 +1,6 @@
 import { requireLogin, logout, isGuest} from './auth.js';
 import { getSettings, saveSettings } from './settings.js';
+import { flushPendingRaces } from './raceResults.js';
 
 import { applyMusicSettings } from './music.js';
 import { db } from './supabase.js';
@@ -114,6 +115,7 @@ ui.logoutButton.addEventListener('click', logout);
 if (REQUIRE_LOGIN) {
     const profile = await requireLogin(); // sends logged-out visitors to the login page
     if (profile) {
+        flushPendingRaces();   // upload any race that couldn't be saved earlier
         ui.greeting.textContent = `Welcome, ${profile.display_name}!`;
         ui.coinCount.textContent = profile.coins ?? 0;
     }

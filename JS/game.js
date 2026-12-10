@@ -24,6 +24,7 @@ import {
 import { QuestionTimer } from './questionTimer.js';
 import { BotFactory } from './bot.js';
 import { getEquippedImages } from './equipped.js';
+import { queueRaceResult, flushPendingRaces } from './raceResults.js';
 import { startMusic, stopMusic } from './music.js';
 import './sounds.js';
 
@@ -102,7 +103,7 @@ let endingPlace = 1;
 
 let raceStartTime = 0;
 let raceSavePromise = null;
-let lastRaceResults = null;
+let playerId = null;   // whose race this is, saved with the results
 
 
 function say(text, kind = '') {//usde to show feedback to the player, like "correct" or "wrong"
@@ -164,6 +165,10 @@ async function applySlowdownOrUseAmulet() {
             amuletBusy = false;
             amuletArmed = false;
             applyEffect(SLOW_SPEED);
+
+            // The server didn't deduct it, so give the amulet back
+            amuletButton.disabled = !racing || amuletsOwned <= 0;
+            amuletButton.classList.toggle('ready', !amuletButton.disabled);
             return;
         }
 
@@ -418,60 +423,6 @@ async function startRace() {
 }
 
 
-const OPERATION_ORDER = ['addition', 'subtraction', 'multiplication', 'division'];
-
-async function saveRaceResults(results) {
-    console.count('saveRaceResults called');
-    // Guests do not have an account to save results to.
-    if (isGuest()) return true;
-
-    try {
-        // Get the currently logged-in player.
-        const { data: { session }, error: authError } =
-            await db.auth.getSession();
-
-        if (authError) throw authError;
-
-        if (!session) {
-            throw new Error('No active login session.');
-        }
-
-        // Get the level the player raced on. Single-operation races count
-        // toward that operation's leaderboard; mixed races (e.g.
-        // "addition, division") are saved but skipped by the leaderboard.
-        const selected = JSON.parse(
-            localStorage.getItem('operation') || '["addition"]'
-        );
-        // Always save in the same order so a combo is spelled one way.
-        const operation = OPERATION_ORDER
-            .filter(op => selected.includes(op))
-            .join(', ') || 'addition';
-        const difficulty = localStorage.getItem('difficulty') || 'easy';
-
-        // Save the completed race to Supabase. A database trigger copies it
-        // into personal_bests if it beats the player's best time.
-        const { error } = await db.from('race_results').insert({
-            user_id: session.user.id,
-            finish_time: results.finishTime,
-            correct: results.correct,
-            wrong: results.wrong,
-            timeouts: results.timeouts,
-            operation,
-            difficulty
-        });
-
-        if (error) throw error;
-
-        console.log('Race results saved successfully!');
-        return true;
-
-    } catch (error) {
-        console.error('Could not save race results:', error);
-        return false;
-    }
-}
-
-
 function finishRace() {
     racing = false;
     deactivateFlame();
@@ -518,14 +469,16 @@ function finishRace() {
     endingPlace = 1 + bots.filter(bot => bot.finished).length;
     localStorage.setItem('resultsPlace', endingPlace);
 
-    lastRaceResults = {
-        finishTime: totalTime,
-        correct: correctAnswers,
-        wrong: wrongAnswers,
-        timeouts: unansweredQuestions
-    };
-
-    raceSavePromise = saveRaceResults(lastRaceResults);
+    // Kept in localStorage until the database confirms it, so it can't be lost
+    if (!TEST_MODE) {
+        queueRaceResult(playerId, {
+            finishTime: totalTime,
+            correct: correctAnswers,
+            wrong: wrongAnswers,
+            timeouts: unansweredQuestions
+        });
+    }
+    raceSavePromise = flushPendingRaces();
     activateConfetti();
     announce('race:finished', { meters: distance });
 
@@ -542,13 +495,13 @@ async function goToPerformanceScreen() {
     let saved = await raceSavePromise;
 
     // If the first save failed, try once more.
-    if (!saved && lastRaceResults) {
-        raceSavePromise = saveRaceResults(lastRaceResults);
+    if (!saved) {
+        raceSavePromise = flushPendingRaces();
         saved = await raceSavePromise;
     }
 
     if (!saved) {
-        console.error('Race results could not be saved before leaving the race.');
+        console.error('Race results not saved yet; they will be retried on the next page load.');
     }
 
     await delay;
@@ -843,6 +796,8 @@ let equippedImages = {};
 if (REQUIRE_LOGIN) {//start if logged in
     const profile = await requireLogin();
     if (!profile) throw new Error('Not logged in');   // requireLogin is already redirecting
+    playerId = profile.id;
+    flushPendingRaces();   // upload any race a previous visit couldn't save
 
     // In TEST_MODE, fake owning 1 of each so both buttons are ready
     speedBoostsOwned = TEST_MODE ? 1 : (profile.speed_boosts ?? 0);
