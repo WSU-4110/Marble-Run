@@ -802,20 +802,35 @@ const timer = new QuestionTimer(QUESTION_SECONDS);
 timer.subscribe(new TimerBar(searchID('timer-bar')));
 timer.subscribe(new TimeoutPenalty());
 
+
 searchID('answer-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!racing) return;
-    const raw = searchID('answer').value.trim();
 
+    if (!racing) return;
+
+    const raw = searchID('answer').value;
+
+    // Reject empty input, spaces, letters, special characters,
+    // decimals, and multiple numbers.
     if (!/^-?\d+$/.test(raw)) {
-        say('Enter a whole number.', 'error');
+        say('Invalid input! Enter one whole number.', 'error');
         searchID('answer').value = '';
         searchID('answer').focus();
         return;
     }
 
+    // Convert the valid input into a number.
+    const playerAnswer = Number(raw);
 
-    if (Number(raw) === current.answer) {
+    // Prevent unsafe or invalid numeric values.
+    if (!Number.isSafeInteger(playerAnswer)) {
+        say('Invalid input! Enter a valid whole number.', 'error');
+        searchID('answer').value = '';
+        searchID('answer').focus();
+        return;
+    }
+
+    if (playerAnswer === current.answer) {
         timer.stop();
         applyEffect(BOOST_SPEED);
         say('', 'ok');
@@ -824,10 +839,8 @@ searchID('answer-form').addEventListener('submit', (e) => {
         announce('question:answered', { correct: true });
         newQuestion();
         timer.start();
-    }
-
-    else {
-        say('', 'error'); // clear first so the amulet message isn't wiped
+    } else {
+        say('', 'error');
         applySlowdownOrUseAmulet();
         wrongAnswers++;
         recordQuestionFailure(current);
@@ -836,6 +849,7 @@ searchID('answer-form').addEventListener('submit', (e) => {
         searchID('answer').focus();
     }
 });
+
 
 // Look up the player's equipped shop items first, so the 3D scene loads them directly
 // instead of showing the default images and then swapping.
